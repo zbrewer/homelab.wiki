@@ -28,3 +28,13 @@ $ docker compose up -d
 ```
 
 Stacks created through Portainer can be upgraded by using the `Update the stack` button under `Actions` on the stack edit page.
+
+### Code Server
+
+Update by re-running the install script as the user (not root):
+
+```
+$ curl -fsSL https://code-server.dev/install.sh | sh
+```
+
+Then reboot the container or restart the service.
