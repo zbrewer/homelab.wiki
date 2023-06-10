@@ -38,6 +38,8 @@ $ apt-get install telegraf
 
 Now make sure the correct telegraf config file is copied over to `/etc/telegraf/telegraf.conf`. Make sure to replace the API token placeholder for InfluxDB with a token that has write permissions. Then run `systemd enable --now telegraf` to start telegraf and make sure it restarts at boot. Metrics should now be available in InfluxDB and viewable in the query builder.
 
+If using telegraf to export Mellanox NIC temperatures on a node with the Mellanox Firmware Tools installed, copy the [sudoers file](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/proxmox/mellanox_nic/telegraf-sudoers) to `/etc/sudoers.d/telegraf` in order to enable telegraf to have access to `mget_temp` without a password.
+
 # Reload Config File
 
 After making a change to the telegraf config, reload the service with `systemctl restart telegraf`.
