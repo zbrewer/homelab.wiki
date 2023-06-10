@@ -14,6 +14,12 @@ $ rm unifi-update.sh &> /dev/null; wget https://get.glennr.nl/unifi/update/unifi
 $ pihole -up
 ```
 
+### Caddy
+
+```
+$ caddy upgrade
+```
+
 ### Plex
 
 Updated with the normal package manager as long as the instructions [here](https://support.plex.tv/articles/235974187-enable-repository-updating-for-supported-linux-server-distributions/) are followed to enable repository updates on Linux.
