@@ -1,1 +1,43 @@
-TODO
+I use Pi-hole as my ad-blocking DNS server with Unbound DNS (running on OPNsense) as my upstream DNS server.
+
+# Installation
+
+A normal, unprivileged, container based on Debian or Ubuntu Server can be created and updated on Proxmox for Pi-hole installation. This should be placed on the `Servers` VLAN and the firewall should be configured to allow access to the Pi-hole server's IP address over TCP/UDP port 53 from all client IP address ranges/networks.
+
+Next, the installation instructions [here](https://docs.pi-hole.net/main/basic-install/) can be followed to complete the installation using the install script.
+
+# Configuration
+
+The Pi-Hole management console can be accessed at https://<pi-hole_ip_address>/admin.
+
+### Upstream DNS Configuration
+
+The upstream DNS server used by Pi-hole can be set on the `Setting > DNS` configuration page on the web UI. This should be set to the address of the Unbound DNS server if using both in conjunction. The `Use Conditional Forwarding` option on this page can also be checked, specifying the gateway IP address and the local network address space (such as `10.0.0.0/8`) in order to try to resolve hostnames in Pi-hole.
+
+### Router/Client Setup
+
+In order to use Pi-hole as the DNS resolver for client devices, they must be configured to use the Pi-hole as their DNS server. This can be done by specifying the Pi-hole's IP address on each client device in the network settings or by specifying it as the DNS server in the DHCP configuration on the DHCP server. DHCP clients will need to disconnect and reconnect to the network to pick up the changes.
+
+### Adlists
+
+The default adlist works fine but there are a few I prefer to enable instead (and disable the default):
+
+* [OISD Blocklist](https://oisd.nl/) - a good general purpose blocklist
+* [Developer Dan's Hosts](https://www.github.developerdan.com/hosts/) - some more aggressive and targeted lists
+
+
+The main addresses to add for these are given below:
+
+```
+https://big.oisd.nl/
+https://www.github.developerdan.com/hosts/lists/ads-and-tracking-extended.txt
+```
+
+Remember to `Tools > Update Gravity` after adding the adlists.
+
+### Client Groups
+
+### Forcing Pi-hole Use (for IoT Devices)
+
+
+
