@@ -17,3 +17,14 @@ $ pihole -up
 ### Plex
 
 Updated with the normal package manager as long as the instructions [here](https://support.plex.tv/articles/235974187-enable-repository-updating-for-supported-linux-server-distributions/) are followed to enable repository updates on Linux.
+
+### Docker Compose
+
+Update a Docker compose stack created natively by ensuring that the image specified refers to the updated version (or something like the latest tag) and then running the following commands from the directory with the docker-compose.yml file:
+
+```
+$ docker compose pull
+$ docker compose up -d
+```
+
+Stacks created through Portainer can be upgraded by using the `Update the stack` button under `Actions` on the stack edit page.
