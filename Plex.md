@@ -79,3 +79,13 @@ We also have to make sure that DNS lookups for `plex.direct` return the local IP
 After this, the DNS setup can be tested from Linux or Windows by running `nslookup plex.direct` from the command line. The IP address of the Plex server should be returned (DNS caches may need to be cleared first).
 
 # Hardware Transcoding
+
+Hardware transcoding in Plex requires a premium subscription and a compatible GPU. This generally means an Inte GPU/iGPU with [QuickSync](https://en.wikipedia.org/wiki/Intel_Quick_Sync_Video) compatibility or an Nvidia GPU with [NVENC](https://en.wikipedia.org/wiki/Nvidia_NVENC) support. The Wikipedia pages for each contain tables that show which codecs each hardware version supports.
+
+### Virtual Machines
+
+PCI passthrough can be set up for VMs using the [Proxmox instructions](https://pve.proxmox.com/wiki/PCI_Passthrough) or one of a number of other guides (such as [this one](https://cetteup.com/216/how-to-use-an-intel-vgpu-for-plexs-hardware-accelerated-streaming-in-a-proxmox-vm/)). The key for Intel GPUs (iGPUs especially) is to use Intel Graphics Virtualization Technology (GVT) which lets a single hardware GPU to be split into multiple virtual GPUs so that it can still be used in the host or in other VMs. Other GPUs will need SR-IOV (single-root input/output virtualization) in order to do this. Nvidia consumer GPUs specifically don't support this (although some [workarounds](https://github.com/DualCoder/vgpu_unlock) may exist) so a GPU dedicated to the Plex VM is needed.
+
+### Unprivileged Containers
+
+Underprivileged containers can access Intel iGPU QuickSync capabilities by mapping the render group and device from the host into the container. Instructions can be found [here](https://gist.github.com/packerdl/a4887c30c38a0225204f451103d82ac5).
