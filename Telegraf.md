@@ -13,7 +13,7 @@ $ sensors-detect
 
 Running `sensors` should now output sensor readings.
 
-# Mellanox Firmware Tools
+### Mellanox Firmware Tools
 
 If installing on a node with a Mellanox NIC that should be monitored, Mellanox Framework Tools should also be installed and configured first. The install and initial configuration instructions can be found [here](https://enterprise-support.nvidia.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux).
 
@@ -23,4 +23,21 @@ In order to start at boot, copy the [mellanox-tools.service](https://github.com/
 $ systemctl daemon-reload
 $ systemctl enable --now mellanox-tools.service
 ```
+
+### Telegraf
+
+Install Telegraf on the Proxmox node with the following commands:
+
 ```
+$ wget -q https://repos.influxdata.com/influxdata-archive_compat.key
+$ echo '393e8779c89ac8d958f81f942f9ad7fb82a25e133faddaf92e15b16e6ac9ce4c influxdata-archive_compat.key' | sha256sum -c && cat influxdata-archive_compat.key | gpg --dearmor | tee /etc/apt/trusted.gpg.d/influxdata-archive_compat.gpg > /dev/null
+$ echo 'deb [signed-by=/etc/apt/trusted.gpg.d/influxdata-archive_compat.gpg] https://repos.influxdata.com/debian stable main' | sudo tee /etc/apt/sources.list.d/influxdata.list
+$ apt-get update
+$ apt-get install telegraf
+```
+
+Now make sure the correct telegraf config file is copied over to `/etc/telegraf/telegraf.conf`. Then run `systemd enable --now telegraf` to start telegraf and make sure it restarts at boot.
+
+# Reload Config File
+
+After making a change to the telegraf config, reload the service with `systemctl restart telegraf`.
