@@ -4,6 +4,8 @@ My monitoring stack consists of Grafana with InfluxDB as the backing time-series
 
 After Docker is installed on the host, copy the [monitoring](https://github.com/zbrewer/homelab/tree/main/configs/docker/monitoring) directory over including the docker-compose.yml, .env, and influxdb/config.yml files. Then run `docker compose up -d` from the directory with the docker-compose.yml file.
 
+If necessary, the InfluxDB basic config can be recreated by running `$ docker run --rm influxdb:2.0 influxd print-config > config.yml` in the directory you would like to create it in.
+
 # Configuration
 
 The Grafana UI can be reached at `http://<docker-ip>:3000` and InfluxDB can be reached at `http://<docker-ip>:8086`.
