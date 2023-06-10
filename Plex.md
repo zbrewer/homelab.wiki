@@ -74,4 +74,6 @@ Access to port `32400` will need to be opened in the firewall in order to allow 
 
 By default, Plex will not detect that other local subnets are in fact local and that the server can be connected to directly. This will cause a warning message in the UI and transcoding to a lower quality to occur. This can be fixed by going to the `Network` setting page and showing advanced settings. Here, LAN networks will have to be specified including netmask. For example, `10.0.10.0/24,10.0.20.0/24,10.0.100.0/24,10.0.101.0/24`.
 
+We also have to make sure that DNS lookups for `plex.direct` return the local IP address of the Plex server. In the Unbound DNS server included with OPNsense (that I am using as my upstream DNS server), this can be accomplished in the web UI by going to `Services > Unbound DNS > Overrides` and, on the `Host Overrides` tab, adding an entry with `*` for the host, `plex.direct` for the domain, `A (IPv4 address)` as the type, and the IP address of the Plex server as the value.
+
 # Hardware Transcoding
