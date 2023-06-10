@@ -53,5 +53,8 @@ googleadservices.com
 
 ### Forcing Pi-hole Use (for IoT Devices)
 
+Some (typically IoT) devices have hard-coded DNS servers. In order to force these to use the Pi-hole, a forwarding rule can be created in OPNsense.
+
+Under `Firewall > NAT > Port Forward`, add an entry with the interface set to the IoT VLAN interface (or the interface to which you would like the rule to apply), the protocol set to `TCP/UDP`, the source address/ports set to `*`, the destination set to `IoT net` (or appropriate), the destination port set to `53`, `Destination/Invert` enabled, the redirect target IP set to that of the Pi-hole, and the redirect target port set to `DNS` (53). Save the rule and apply. This will also automatically create the necessary firewall rule.
 
 
