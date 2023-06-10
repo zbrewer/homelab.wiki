@@ -1,0 +1,3 @@
+# Installation
+
+Docker should be installed on either Ubuntu Server or Debian, running natively or as a VM. A container might work but nested containerization may be less stable. The instructions on the Docker website can be followed for installing from a repository on [Debian](https://docs.docker.com/engine/install/debian/#install-using-the-repository) or [Ubuntu](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository). It can then be updated using normal package update methods (apt).
