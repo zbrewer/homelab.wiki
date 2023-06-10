@@ -36,8 +36,12 @@ $ apt-get update
 $ apt-get install telegraf
 ```
 
-Now make sure the correct telegraf config file is copied over to `/etc/telegraf/telegraf.conf`. Then run `systemd enable --now telegraf` to start telegraf and make sure it restarts at boot.
+Now make sure the correct telegraf config file is copied over to `/etc/telegraf/telegraf.conf`. Make sure to replace the API token placeholder for InfluxDB with a token that has write permissions. Then run `systemd enable --now telegraf` to start telegraf and make sure it restarts at boot. Metrics should now be available in InfluxDB and viewable in the query builder.
 
 # Reload Config File
 
 After making a change to the telegraf config, reload the service with `systemctl restart telegraf`.
+
+# Updates
+
+Updates are accomplished through the typical `apt` package management.
