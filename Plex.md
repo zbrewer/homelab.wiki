@@ -33,10 +33,45 @@ password=<password>
 
 At this point, the `mount -a` command can be run to try to mount the SMB share. Listing the directory contents of the media directory should now work, and `ls -l /mnt/bindmounts` should show the ownership and permissions set in fstab. Rebooting can also be tested to ensure that the mount is created automatically, as expected.
 
-# Client Setup
-
 # Installation
 
-# Hardware Transcoding
+### Preparation
 
-# Local Access with VLANs
+A basic, unprivileged, container should be created in Proxmox into which Plex can be installed. This is mostly a typical setup although the network should be configured to place the container on the DMZ VLAN (if desired). Ubuntu and Debian are good Linux Distribution choices. Start the container and update it normally through the package manager.
+
+With that done, create a new group with the GID of media-readers (the group we created earlier in the host), minus 100000, and add the root user (or the one you are using) to the new group. In this case, the commands would be:
+
+```
+$ groupadd -g 1000 media-readers
+$ usermod -a -G media-readers root
+```
+
+Create a mount point for the media directory in the client (such as /mnt/media) and then shut the client down. Edit the LXC configuration in the file per the [instructions](https://pve.proxmox.com/wiki/Linux_Container#_bind_mount_points) in the Proxmox manual. In this case, that would mean appending the following line:
+
+```
+mp0: /mnt/bindmounts/media,mp=/mnt/media
+```
+
+Next, start the container back up and check that the `/mnt/media` directory exists and can be listed by the root user. The `ls -l /mnt` command should show that the group for the `media` directory is `media-readers`.
+
+### Plex
+
+Plex can be installed per the [installation guide](https://support.plex.tv/articles/200288586-installation/) on their website. Note that the .deb file can be fetched using wget by choosing all appropriate options on the download page and then right clicking the download button and selecting `Copy link address`.
+
+During the Plex install, a new `plex` user is created that will need access to the media directory. Add this user to the `media-readers` group:
+
+```
+$ usermod -a -G media-readers plex
+```
+
+From a machine (or a VM) **on the same VLAN**, visit `<plex_ip_address>:32400/web` to complete setup including specifying the media locations.
+
+### Remote Access
+
+Access to port `32400` will need to be opened in the firewall in order to allow access to Plex from other network segments and a port forward will need to be added for that same port in order to access the server remotely. When this is done, open the `Remote Access` setting page in the Plex UI and manually specify/test the external port.
+
+### Local Access with VLANs
+
+By default, Plex will not detect that other local subnets are in fact local and that the server can be connected to directly. This will cause a warning message in the UI and transcoding to a lower quality to occur. This can be fixed by going to the `Network` setting page and showing advanced settings. Here, LAN networks will have to be specified including netmask. For example, `10.0.10.0/24,10.0.20.0/24,10.0.100.0/24,10.0.101.0/24`.
+
+# Hardware Transcoding
