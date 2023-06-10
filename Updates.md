@@ -11,7 +11,7 @@ $ rm unifi-update.sh &> /dev/null; wget https://get.glennr.nl/unifi/update/unifi
 ### Pi-hole
 
 ```
-pihole -up
+$ pihole -up
 ```
 
 ### Plex
