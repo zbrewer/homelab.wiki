@@ -66,6 +66,10 @@ $ usermod -a -G media-readers plex
 
 From a machine (or a VM) **on the same VLAN**, visit `<plex_ip_address>:32400/web` to complete setup including specifying the media locations.
 
+### Updates
+
+Instructions [here](https://support.plex.tv/articles/235974187-enable-repository-updating-for-supported-linux-server-distributions/) can be followed to enable updating Plex through the package manager (like other Linux packages).
+
 ### Remote Access
 
 Access to port `32400` will need to be opened in the firewall in order to allow access to Plex from other network segments and a port forward will need to be added for that same port in order to access the server remotely. When this is done, open the `Remote Access` setting page in the Plex UI and manually specify/test the external port.
