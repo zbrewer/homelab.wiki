@@ -8,6 +8,12 @@ Updated with a script available [here](https://community.ui.com/questions/UniFi-
 $ rm unifi-update.sh &> /dev/null; wget https://get.glennr.nl/unifi/update/unifi-update.sh && bash unifi-update.sh
 ```
 
+### Pi-hole
+
+```
+pihole -up
+```
+
 ### Plex
 
 Updated with the normal package manager as long as the instructions [here](https://support.plex.tv/articles/235974187-enable-repository-updating-for-supported-linux-server-distributions/) are followed to enable repository updates on Linux.
