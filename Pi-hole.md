@@ -37,6 +37,20 @@ Remember to `Tools > Update Gravity` after adding the adlists.
 
 ### Client Groups
 
+Client groups can be configured so that the adlists which apply to certain clients can be specified more specifically.
+
+First, add some groups, with whatever names you want, under the `Groups` tab. Then, go back to the `Adlists` page to assign adlists to the groups they should apply to. Finally, go to the `Clients` tab and add clients to the groups they should be in. A specific IP address can be specified or a subnet in CIDR notation. MAC addresses can only be used if the Pi-hole is also acting as the DHCP server.
+
+### Whitelist
+
+In order to allow basic shopping on Google search, a few URLs should be added to the whitelist on the `Domains` page. Specifically:
+
+```
+ad.doubleclick.net
+adservice.google.com
+googleadservices.com
+```
+
 ### Forcing Pi-hole Use (for IoT Devices)
 
 
