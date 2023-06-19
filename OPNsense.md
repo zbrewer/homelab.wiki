@@ -70,6 +70,12 @@ For any interfaces where its use is desired, the DHCP server can be configured u
 
 ### Inter-VLAN Access/Firewall Rules
 
+By default, the OPNsense firewall doesn't include any firewall rules for a new interface meaning that all traffic is denied. Rules must be configured to permit the desired traffic while keeping in mind that they are generally evaluated top to bottom and the first rule that matches is applied. This means that, if a rule that allows the traffic is followed by one that would block it, the traffic is allowed.
+
+In general, I typically add three "default" rules to interfaces that are supposed to have limited access (no or restricted access across VLANs). These are (in top-to-bottom order):
+
+1. Prevent access to other VLANs. I do this by creating an alias for `InternalNetworks` that references all private IP ranges. Its type is `Network(s)` and its content is `10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`. I then create a rule on the interface of the VLAN I want to restrict and set the action to `Block` or `Reject`, the direction to `in`, the protocol/source/ports to `any`, and the destination to the `InternalNetworks` alias. This prevents any L3 access to other VLANs (and L2 traffic is already segmented by the VLANs themselves).
+
 ### Other Firewall Rules
 
 ### DDNS Server
