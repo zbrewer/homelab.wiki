@@ -110,3 +110,9 @@ And the following rules must be added to the IoT VLAN:
 | Steam Link    | UDP      | <steam_link_clients> | *               | <steam_link_hosts>  | 27031, 27036     |
 
 ### DDNS Server
+
+OPNsense can also be set up as a DDNS server when using a supported DNS server for your domain. I have this set up using Cloudflare. The DDNS plugin can be installed in OPNsense per the instructions [here](https://docs.opnsense.org/manual/dynamic_dns.html) and then it can be configured as follows:
+
+Got to `Services > Dynamic DNS > Settings` and click on the plus button. Make sure `Enabled` is ticked and set the `Service` to `Cloudflare`. Set the `zone` to the base URL (such as `example.com`) and add the hostname(s) you would like to update to the `Hostname(s)` field (such as `vpn.example.com`). Set the `Check ip method` to `Interface` and set the `Interface` to `WAN`.
+
+Finally, create an API Token for specific use by the DDNS server on the Cloudflare website and give it `DNS:edit` permissions for the zone (base URL) of the site you want to update with DDNS. While you're there, create A records for the hostname(s) the DDNS server will try to update (such as `vpn.example.com`). These can point to a dummy IP address or now such as `8.8.8.8` (Google's DNS). Copy the API token into the `password` field and leave the `username` blank. Save and apply. After a second, the A record(s) should be updated with your public IP.
