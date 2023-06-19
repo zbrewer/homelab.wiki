@@ -39,11 +39,19 @@ After all settings are saved and applied, setting the OPNsense machine as the DN
 
 VLANs can be created by visiting `Interfaces > Other Types > VLAN` and pressing the plus button. The VLAN name must meet some naming guidelines and it is easiest to include the VLAN tag in the name. For example, `vlan0.100` for VLAN 100. Select the appropriate parent interface (usually LAN) and set the tag, priority, and description.
 
-After saving and applying, go to `Interfaces > Assignments` to create a new interface for the VLAN that was just created. The description should be a meaningful name for the VLAN, such as "DMZ" or "Guest". Save and apply again and you should be automatically taken to the `Interfaces > <interface_name>` page. Here the `Enable` check box should be ticked and `Static IPv4` should be selected for `IPv4 Configuration Type`. Finally, the `IPv4 Address` unser `Static IPv4 configuration` should be set for the subnet desired. For example, setting it to `192.168.86.1` with the mask `24` will create a typical subnet with OPNsense available on `192.168.86.1` and the additional addresses from `192.168.86.2` to `192.168.86.254` available for use (`192.168.86.255` is reserved for broadcast use).
+After saving and applying, go to `Interfaces > Assignments` to create a new interface for the VLAN that was just created. The description should be a meaningful name for the VLAN, such as "DMZ" or "Guest". Save and apply again and you should be automatically taken to the `Interfaces > <interface_name>` page. Here the `Enable` check box should be ticked and `Static IPv4` should be selected for `IPv4 Configuration Type`. Finally, the `IPv4 Address` under `Static IPv4 configuration` should be set for the subnet desired. For example, setting it to `192.168.86.1` with the mask `24` will create a typical subnet with OPNsense available on `192.168.86.1` and the additional addresses from `192.168.86.2` to `192.168.86.254` available for use (`192.168.86.255` is reserved for broadcast use).
 
 At this point, the VLAN is set up and ready for use. Assigning the VLAN tag downstream (such as to another VM/CT on the host Proxmox machine, attached to the LAN bridge interface) and a static IP in the subnet should allow a link to be established. That being said, the firewall by default will not permit any traffic. To allow outbound connections to anything (and therefore general internet access), navigate to `Firewall > Rules > <vlan_interface_name>` and create a new rule with `*` as the source and destination. Save and apply.
 
+### Web UI Access
+
 ### CenturyLink PPPoE
+
+CenturyLink fiber internet can be configured by connecting the WAN port directly to the ISP provided ONT. In order to do this, some extra steps are required. These are the steps necessary in my area to set up a PPPoE connection but details in other areas may vary.
+
+CenturyLink connects over a VLAN, 201 in my case, so a new VLAN must be created per the steps above with this tag. The interface it is assigned to should be `WAN`. Then, on the `Interfaces > WAN` page, the `IPv4 Configuration Type` should be set to `PPPoE` and the username and password provided by CenturyLink should be entered under `PPPoE configuration` (note that the username should include the `@centurylink.net` suffix). 
+
+At this point, a reboot may be required but an IP address should be pulled by the WAN interface and populated on the `Lobby > Dashboard` page (under `Interfaces`).
 
 ### DHCP
 
