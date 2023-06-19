@@ -18,6 +18,20 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 ### Cloud Sync (Backblaze B2)
 
+I have a cloud sync task set up to perform automatic cloud backups of my critical (irreplaceable) data. For me, this is my "home" dataset (and sub-datasets) that contains all of my pictures, home movies, documents, etc. Any media (movies, songs, etc.) I generally worry about less and consider replaceable.
+
+In order to set this up, first go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
+
+Next, in the Bitbucket UI, create a new bucket (named whatever you want it to be), set it to private, and disable encryption (we'll encrypt locally).
+
+From there, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Push`, the `Transfer Mode` to `SYNC`, the directory/files to whatever you want to back up (my home directory in my case), select the `Credential` we created earlier, select the bucket we just created, and select a folder in the bucket (if desired). Finally, set a schedule (I use daily at 00:00) and scroll down to tick the `Use --fast-list` option.
+
+At this point, a basic (unencrypted) backup has been set up. This is convenient in some ways since you can browse files on Backblaze and download a single file if necessary. That being said, this requires trusting Backblaze and is less secure than encrypting the files. This can be done by ticking the `Remote Encryption` and `Filename Encryption` boxes and specifying an `Encryption Password` and `Encryption Salt`.
+
+**The encryption password and salt must be recorded somewhere safe that is backed up separately. The backed-up data can't be recovered without both the password and the salt.**
+
+From here, a dry-run can be completed and the cloud sync task can be saved. The first time it runs it will likely have to upload large amounts of data to create the initial backup but subsequent runs should just upload the changes. Note too that a `Bandwidth Limit` can be specified here to reduce the impact that large backup operations have on the network (at the expense of backup times).
+
 ### Cloud Sync Restore Instructions (Backblaze B2)
 
 ### UPS (NUT) Integration
