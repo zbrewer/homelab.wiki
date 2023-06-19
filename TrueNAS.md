@@ -53,17 +53,20 @@ At this point, a basic (unencrypted) backup has been set up. This is convenient 
 
 From here, a dry-run can be completed and the cloud sync task can be saved. The first time it runs it will likely have to upload large amounts of data to create the initial backup but subsequent runs should just upload the changes. Note too that a `Bandwidth Limit` can be specified here to reduce the impact that large backup operations have on the network (at the expense of backup times).
 
-### Cloud Sync Restore Instructions (Backblaze B2)
+### Backup Restore Instructions (Automated)
 
 First, ensure that TrueNAS is installed and a basic configuration is in place. Also, make sure that there is a pool with a dataset that the backup should be restored into. With this done, the easiest way to create the restore task is to set up the backup task exactly as was done before/described above (except for the fact that a schedule isn't necessary at this time).
 
-Next, click on the `Restore` button next to the cloud sync task on the `Data Protection` page (looks like a clock with an arrow encircling it). Choose a `Transfer Mode` (`COPY` or `SYNC`) and the dataset the data should be restored into and then click the `Restore` button.
+Next, click on the `Restore` button next to the cloud sync task on the `Data Protection` page (looks like a clock with an arrow encircling it). Choose a `Transfer Mode` (`COPY` or `SYNC`) and the dataset the data should be restored into and then click the `Restore` button. This creates a new cloud sync task for the restore operation but doesn't run it yet. To do this, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
 
+### Backup Restore Instructions (Manual)
 
-go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
+If it is impractical to recreate the original backup task first or additional control is desired, the restore cloud sync task can be created by hand. First, go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
 
-Next, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Pull`, the `Transfer Mode` to `SYNC`, the directory/files to the location (dataset) where the backup should be restored, select the `Credential` we created earlier, select the bucket containing the backup, and select the folder in the bucket containing the backup (if necessary - the list should autopopulate). A schedule is probably not needed since the backup-restore won't be ongoing but you should scroll down to tick the `Use --fast-list` option.
+Next, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Pull`, the `Transfer Mode` to `SYNC` or `COPY` (as desired), the directory/files to the location (dataset) where the backup should be restored, select the `Credential` we created earlier, select the bucket containing the backup, and select the folder in the bucket containing the backup (if necessary - the list should auto-populate). A schedule is probably not needed since the backup-restore won't be ongoing but you should scroll down to tick the `Use --fast-list` option.
 
 If encryption was set up when the backup was created, the `Remote Encryption` and `Filename Encryption` boxes must also be ticked and the `Encryption Password` and `Encryption Salt` must be specified (the same password and salt used to create the encrypted backup in the first place). If the backup is encrypted then this step will be needed before the `folders` in the remote bucket can be listed.
 
 Now press the `Dry Run` button and, assuming everything checks out, press save. Finally, after saving, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
+
+### Backup Restore Instructions (Without TrueNAS)
