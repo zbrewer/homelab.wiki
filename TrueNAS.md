@@ -31,6 +31,8 @@ These are all configured under the `Data Protection` tab. In addition to the clo
 
 # Samba
 
+I use Samba (SMB/CIFS) as the primary method of sharing my datasets across machines. This is because it supports ACLs and is reasonably well integrated/supported on most systems that I use. The official TrueNAS documentation can be found [here](https://www.truenas.com/docs/scale/scaletutorials/shares/smb/addsmbshares/).
+
 ### Users
 
 Before setting up a Samba share, users and groups that govern permissions must first be created. Start by creating groups under `Credentials > Local Groups' and pressing the `Add` button to create a new one. The name can be whatever you would like (as can the GID, generally) but the `Samba Authentication` box should be ticked since we would like to use the group for that purpose.
@@ -39,11 +41,11 @@ Next, create necessary users by going to `Credentials > Local Users' and pressin
 
 If this user will just exist for Samba authentication, the `Home Directory` can be set to `/nonexistent` and `Create Home Directory` can be unchecked. This will prevent an unused home directory from being created for the user. In this case, the `Shell` can also be set to `nologin` (`/usr/sbin/nologin`) to prevent any local login by the user. This helps increase security as well in case the account is compromised. Finally, ensure the `Samba Authentication` box is ticked and click `Save` to create the user.
 
-### Shares
-
-
-
 ### Permissions
+
+After creating users and groups, the dataset that will be shared needs to be configured to use these for access control. This can be done by going to `Datasets`, selecting the dataset to configure, and clicking `Edit` next to `Permissions`. 
+
+### Shares
 
 # Cloud Sync (Backups)
 
