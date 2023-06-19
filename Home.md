@@ -10,6 +10,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [UniFi Controller](https://github.com/zbrewer/homelab/wiki/Unifi-Controller)
 * [Pi-hole](https://github.com/zbrewer/homelab/wiki/Pi-hole)
 * [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy)
+* [TrueNAS](https://github.com/zbrewer/homelab/wiki/TrueNAS)
 * [Plex](https://github.com/zbrewer/homelab/wiki/Plex)
 * [Docker](https://github.com/zbrewer/homelab/wiki/Docker)
 * [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack)
