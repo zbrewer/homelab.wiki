@@ -51,6 +51,14 @@ Pre-set helpers exist for setting up home directory permissions and a few other 
 
 ### Shares
 
+Finally, creating the shares themselves requires going to the `Shares` tab in TrueNAS and clicking the `Add` button next to `Windows (SMB) Shares`. The `Purpose` can generally be left set to `Default share parameters` unless one of the other options is a better fit. The path should point to the dataset the share is being created for and the name can be whatever you want it to be.
+
+Finally, navigate to `System Settings > Services` and click on the toggle next to `SMB` to activate it. The `Start Automatically` box should likely be checked as well to make the SMB service start at boot.
+
+The SMB share has now been successfully set up and you can attempt to connect via whatever client you would like to try. Instructions vary based on OS but in Windows you can type `\\<ip_address>\<share_name>` in the address bar of File Explorer for a quick test. This should prompt for the username and password and then show the share contents once accepted. To attach this share permanently (and on boot), right click on `This PC` in the File Explorer side-panel and select `Map Network Drive`. Select the desired drive letter and enter the same address that was used in File Explorer (`\\<ip_address>\<share_name>`) under `Folder`. Finally, tick the `Reconnect at sign-in` and `Connect using different credentials` boxes and click `Finish`. A prompt will then appear where the login credentials can be entered.
+
+See the [instructions](https://github.com/zbrewer/homelab/wiki/Plex#samba-share-mounting) on the Plex page for mounting a SMB share in Linux using fstab.
+
 # Cloud Sync (Backups)
 
 I have a cloud sync task set up to perform automatic cloud backups of my critical (irreplaceable) data. For me, this is my "home" dataset (and sub-datasets) that contains all of my pictures, home movies, documents, etc. Any media (movies, songs, etc.) I generally worry about less and consider replaceable.
