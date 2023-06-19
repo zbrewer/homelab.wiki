@@ -23,3 +23,10 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 ### UPS (NUT) Integration
 
 ### Data Protection
+
+These are all configured under the `Data Protection` tab. In addition to the cloud sync tasks (described above) I have the following set up:
+* Scrub task at 00:00 on Sunday (weekly)
+* Periodic snapshot at 00:00 every day (keep for 2 weeks)
+* S.M.A.R.T. Tests on all disks
+    * Short test at 00:00 on Saturday
+    * Long test at 00:00 on day 1 of the month
