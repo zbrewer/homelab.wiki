@@ -12,32 +12,6 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 ### Samba Permissions
 
-### Cloud Sync (Backblaze B2)
-
-I have a cloud sync task set up to perform automatic cloud backups of my critical (irreplaceable) data. For me, this is my "home" dataset (and sub-datasets) that contains all of my pictures, home movies, documents, etc. Any media (movies, songs, etc.) I generally worry about less and consider replaceable.
-
-In order to set this up, first go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
-
-Next, in the Bitbucket UI, create a new bucket (named whatever you want it to be), set it to private, and disable encryption (we'll encrypt locally).
-
-From there, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Push`, the `Transfer Mode` to `SYNC`, the directory/files to whatever you want to back up (my home directory in my case), select the `Credential` we created earlier, select the bucket we just created, and select a folder in the bucket (if desired). Finally, set a schedule (I use daily at 00:00) and scroll down to tick the `Use --fast-list` option.
-
-At this point, a basic (unencrypted) backup has been set up. This is convenient in some ways since you can browse files on Backblaze and download a single file if necessary. That being said, this requires trusting Backblaze and is less secure than encrypting the files. This can be done by ticking the `Remote Encryption` and `Filename Encryption` boxes and specifying an `Encryption Password` and `Encryption Salt`.
-
-**The encryption password and salt must be recorded somewhere safe that is backed up separately. The backed-up data can't be recovered without both the password and the salt.**
-
-From here, a dry-run can be completed and the cloud sync task can be saved. The first time it runs it will likely have to upload large amounts of data to create the initial backup but subsequent runs should just upload the changes. Note too that a `Bandwidth Limit` can be specified here to reduce the impact that large backup operations have on the network (at the expense of backup times).
-
-### Cloud Sync Restore Instructions (Backblaze B2)
-
-First, ensure that TrueNAS is installed and a basic configuration is in place. Also, make sure that there is a pool with a dataset that the backup should be restored into. With this done, go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
-
-Next, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Pull`, the `Transfer Mode` to `SYNC`, the directory/files to the location (dataset) where the backup should be restored, select the `Credential` we created earlier, select the bucket containing the backup, and select the folder in the bucket containing the backup (if necessary - the list should autopopulate). A schedule is probably not needed since the backup-restore won't be ongoing but you should scroll down to tick the `Use --fast-list` option.
-
-If encryption was set up when the backup was created, the `Remote Encryption` and `Filename Encryption` boxes must also be ticked and the `Encryption Password` and `Encryption Salt` must be specified (the same password and salt used to create the encrypted backup in the first place). If the backup is encrypted then this step will be needed before the `folders` in the remote bucket can be listed.
-
-Now press the `Dry Run` button and, assuming everything checks out, press save. Finally, after saving, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
-
 ### UPS (NUT) Integration
 
 First, set up NUT on a Raspberry Pi per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)). Next go to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS`.
@@ -58,3 +32,38 @@ These are all configured under the `Data Protection` tab. In addition to the clo
 * S.M.A.R.T. Tests on all disks
     * Short test at 00:00 on Saturday
     * Long test at 00:00 on day 1 of the month
+
+# Cloud Sync (Backups)
+
+I have a cloud sync task set up to perform automatic cloud backups of my critical (irreplaceable) data. For me, this is my "home" dataset (and sub-datasets) that contains all of my pictures, home movies, documents, etc. Any media (movies, songs, etc.) I generally worry about less and consider replaceable.
+
+I use Backblaze B2 as my cloud backup solution due to the fact that it is affordable and well integrated into TrueNAS Scale. Below are the instructions for setting up backups and restoring them.
+
+### Backup Setup
+
+In order to set up an automated backup, first go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
+
+Next, in the Bitbucket UI, create a new bucket (named whatever you want it to be), set it to private, and disable encryption (we'll encrypt locally).
+
+From there, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Push`, the `Transfer Mode` to `SYNC`, the directory/files to whatever you want to back up (my home directory in my case), select the `Credential` we created earlier, select the bucket we just created, and select a folder in the bucket (if desired). Finally, set a schedule (I use daily at 00:00) and scroll down to tick the `Use --fast-list` option.
+
+At this point, a basic (unencrypted) backup has been set up. This is convenient in some ways since you can browse files on Backblaze and download a single file if necessary. That being said, this requires trusting Backblaze and is less secure than encrypting the files. This can be done by ticking the `Remote Encryption` and `Filename Encryption` boxes and specifying an `Encryption Password` and `Encryption Salt`.
+
+**The encryption password and salt must be recorded somewhere safe that is backed up separately. The backed-up data can't be recovered without both the password and the salt.**
+
+From here, a dry-run can be completed and the cloud sync task can be saved. The first time it runs it will likely have to upload large amounts of data to create the initial backup but subsequent runs should just upload the changes. Note too that a `Bandwidth Limit` can be specified here to reduce the impact that large backup operations have on the network (at the expense of backup times).
+
+### Cloud Sync Restore Instructions (Backblaze B2)
+
+First, ensure that TrueNAS is installed and a basic configuration is in place. Also, make sure that there is a pool with a dataset that the backup should be restored into. With this done, the easiest way to create the restore task is to set up the backup task exactly as was done before/described above (except for the fact that a schedule isn't necessary at this time).
+
+Next, click on the `Restore` button next to the cloud sync task on the `Data Protection` page (looks like a clock with an arrow encircling it). Choose a `Transfer Mode` (`COPY` or `SYNC`) and the dataset the data should be restored into and then click the `Restore` button.
+
+
+go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
+
+Next, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Pull`, the `Transfer Mode` to `SYNC`, the directory/files to the location (dataset) where the backup should be restored, select the `Credential` we created earlier, select the bucket containing the backup, and select the folder in the bucket containing the backup (if necessary - the list should autopopulate). A schedule is probably not needed since the backup-restore won't be ongoing but you should scroll down to tick the `Use --fast-list` option.
+
+If encryption was set up when the backup was created, the `Remote Encryption` and `Filename Encryption` boxes must also be ticked and the `Encryption Password` and `Encryption Salt` must be specified (the same password and salt used to create the encrypted backup in the first place). If the backup is encrypted then this step will be needed before the `folders` in the remote bucket can be listed.
+
+Now press the `Dry Run` button and, assuming everything checks out, press save. Finally, after saving, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
