@@ -45,6 +45,8 @@ At this point, the VLAN is set up and ready for use. Assigning the VLAN tag down
 
 ### Web UI Access
 
+Before setting up the WAN connection, it is important to realize that the web UI is available on all interfaces by default. This means that, once the WAN connection is set up, the configuration page could be accessed via your public IP address. This could be stopped with a firewall rule or, under `System > Settings > Administration` the `Listen Interfaces` option can be changed so that it just listens on one of the LAN interfaces (such as the interface for a management VLAN).
+
 ### CenturyLink PPPoE
 
 CenturyLink fiber internet can be configured by connecting the WAN port directly to the ISP provided ONT. In order to do this, some extra steps are required. These are the steps necessary in my area to set up a PPPoE connection but details in other areas may vary.
