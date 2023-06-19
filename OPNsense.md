@@ -8,6 +8,8 @@ Specifically, I am running OPNsense on a [Project TinyMiniMicro node: a Lenovo M
 
 In addition to the basic components, I chose the M920q (or the M720q) due to the fact that it can support up to a PCIe 3.0 x8 slot. This requires a proprietary riser (P/N 01AJ940) but it is readily available on eBay. Details are given on the STH forums [here](https://forums.servethehome.com/index.php?threads/lenovo-thinkcentre-thinkstation-tiny-project-tinyminimicro-reference-thread.34925/). This allowed me to install a Mellanox ConnectX-3 dual 10G SFP+ NIC and use one port for the LAN connection and one for WAN. Specifically, I went with an MCX312B (the pro model) but a MCX312A or any of the vendor-branded versions of either would also work fine. These cards both require custom baffles to secure to the back of the chassis but STL files for 3D printed parts are available on Thingiverse ([MCX312A](https://www.thingiverse.com/thing:5859788), [MCX312B](https://www.thingiverse.com/thing:5869388)).
 
-# Prerequisites
+The Mellanox (and other) 10G NICs do tend to run a bit hot so following the instructions for temperature monitoring on the [Telegraf](https://github.com/zbrewer/homelab/wiki/Telegraf) page is recommended. That being said, the maximum junction temperature for these NICs is **105dC** so as long as they are operating below that they should be fine. Do note too that copper transceivers will generate more heat than DACs or fiber.
 
-I run OPNsense on a Proxmox with a 2-port NIC dedicated to this purpose. This is separate from the NIC Proxmox is managed under. See the [Proxmox](https://github.com/zbrewer/homelab/wiki/Proxmox) instructions for basic installation and configuration, including the configuration of a Mellanox NIC (if desired).
+Finally, I use OPNsense to segment my network into multiple VLANs so the LAN interface on the Mellanox card must be VLAN aware in Proxmox. This requires a bit of extra configuration to make sure that the correct VLAN IDs are available. See the instructions on the [Proxmox page](https://github.com/zbrewer/homelab/wiki/Proxmox#mellanox-nic) for more details.
+
+# Installation
