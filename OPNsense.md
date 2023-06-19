@@ -35,7 +35,13 @@ From there, go to `Services > Unbound DNS > DNS over TLS` to set up Cloudflare a
 
 After all settings are saved and applied, setting the OPNsense machine as the DNS server from a client computer (port `53`) and making DNS queries should work, with the queries logged in OPNsense. In addition, visiting [1.1.1.1/help](https://1.1.1.1/help) should show that the Cloudflare DNS servers are being used over TLS.
 
-### VLANS
+### VLANs
+
+VLANs can be created by visiting `Interfaces > Other Types > VLAN` and pressing the plus button. The VLAN name must meet some naming guidelines and it is easiest to include the VLAN tag in the name. For example, `vlan0.100` for VLAN 100. Select the appropriate parent interface (usually LAN) and set the tag, priority, and description.
+
+After saving and applying, go to `Interfaces > Assignments` to create a new interface for the VLAN that was just created. The description should be a meaningful name for the VLAN, such as "DMZ" or "Guest". Save and apply again and you should be automatically taken to the `Interfaces > <interface_name>` page. Here the `Enable` check box should be ticked and `Static IPv4` should be selected for `IPv4 Configuration Type`. Finally, the `IPv4 Address` unser `Static IPv4 configuration` should be set for the subnet desired. For example, setting it to `192.168.86.1` with the mask `24` will create a typical subnet with OPNsense available on `192.168.86.1` and the additional addresses from `192.168.86.2` to `192.168.86.254` available for use (`192.168.86.255` is reserved for broadcast use).
+
+At this point, the VLAN is set up and ready for use. Assigning the VLAN tag downstream (such as to another VM/CT on the host Proxmox machine, attached to the LAN bridge interface) and a static IP in the subnet should allow a link to be established. That being said, the firewall by default will not permit any traffic. To allow outbound connections to anything (and therefore general internet access), navigate to `Firewall > Rules > <vlan_interface_name>` and create a new rule with `*` as the source and destination. Save and apply.
 
 ### CenturyLink PPPoE
 
