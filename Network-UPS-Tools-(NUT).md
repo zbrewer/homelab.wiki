@@ -46,7 +46,7 @@ With that done, enable the server mode by changing the last line of `/etc/nut/nu
 MODE=netserver
 ```
 
-Finally, edit `/etc/nut/upsd.conf` to set the monitoring interface. This file should contain:
+Finally, edit `/etc/nut/upsd.conf` to set the monitoring interface ([see this thread](https://www.reddit.com/r/raspberry_pi/comments/7cocs0/pi_as_nut_server_problems_with_listen/)). This file should contain:
 
 ```
 LISTEN 127.0.0.1 3493
