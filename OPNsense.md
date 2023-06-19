@@ -84,4 +84,21 @@ At this point, access to other VLANs is not allowed except for the DNS server. F
 
 ### Other Firewall Rules
 
+If segmenting Users/Guest from IoT, some additional rules may be needed for devices such as Chromecasts to work.
+
+To start, many of these devices rely on multicast for discovery. Since multicast is not propagated across VLANs, the [Multicast DNS Proxy](https://docs.opnsense.org/manual/how-tos/multicast-dns.html) must be installed per the OPNsense docs and configured for the IoT and Users/Guests VLAN(s) (as appropriate).
+
+In addition, the following firewall rules must be added to the client (Users and/or Guest) VLAN(s). Note that firewall aliases are extremely helpful when setting this up.
+
+| Service       | Protocol | Destination      | Destination Port |
+| ------------- | -------- | ---------------- | ---------------- |
+| Chromecast    | TCP      | <chromecast_ips> | 8008, 8009, 8443 |
+| Chromecast    | UDP      | <chromecast_ips> | 32768:61000      |
+| Plex          | TCP      | <plex_ips>       | 32400            |
+| Reverse Proxy | TCP      | <proxy_ips>      | 443              |
+| Tablo         | TCP      | <tablo_ips>      | 80, 8887         |
+| Samba         | TCP      | <samba_ips>      | 445              |
+| Steam Link    | TCP      | <steam_link_ips> | 27036, 27037     |
+| Steam Link    | UDP      | <steam_link_ips> | 27031, 27036     |
+
 ### DDNS Server
