@@ -37,7 +37,7 @@ These are all configured under the `Data Protection` tab. In addition to the clo
 
 I have a cloud sync task set up to perform automatic cloud backups of my critical (irreplaceable) data. For me, this is my "home" dataset (and sub-datasets) that contains all of my pictures, home movies, documents, etc. Any media (movies, songs, etc.) I generally worry about less and consider replaceable.
 
-I use Backblaze B2 as my cloud backup solution due to the fact that it is affordable and well integrated into TrueNAS Scale. Below are the instructions for setting up backups and restoring them.
+I use Backblaze B2 as my cloud backup solution due to the fact that it is affordable and well integrated into TrueNAS Scale. Below are the instructions for setting up backups and restoring them. See also the [TrueNAS documentation](https://www.truenas.com/docs/core/coretutorials/tasks/creatingcloudsynctasks/) for more details.
 
 ### Backup Setup
 
@@ -70,3 +70,29 @@ If encryption was set up when the backup was created, the `Remote Encryption` an
 Now press the `Dry Run` button and, assuming everything checks out, press save. Finally, after saving, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
 
 ### Backup Restore Instructions (Without TrueNAS)
+
+TrueNAS uses `rclone` under the hood for cloud sync tasks. This means that the Backblaze data can be restored even without using TrueNAS if necessary.
+
+In order to do this, first create a `rclone.conf` file with the following contents:
+
+```
+[local]
+remote = /mnt/tank
+
+[b2]
+type = b2
+account = <backblaze_account_id>
+key = <backblaze_account_key>
+
+[b2-crypt]
+type = crypt
+remote = b2:<bucket_name>
+password = <password>
+password2 = <salt>
+```
+
+In this example, `/mnt/tank/` is the location the data will be restored to, and all of the bracketed placeholders (`<>`) should be replaced with the appropriate credentials. Then, the following command can be run to execute the restore:
+
+```
+$ rclone --config rclone.conf sync b2-crypt local: --fast-list --progress
+```
