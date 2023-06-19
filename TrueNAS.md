@@ -22,6 +22,8 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 ### UPS (NUT) Integration
 
+First, set up NUT on a Raspberry Pi per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)).
+
 ### Data Protection
 
 These are all configured under the `Data Protection` tab. In addition to the cloud sync tasks (described above) I have the following set up:
