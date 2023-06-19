@@ -32,7 +32,11 @@ From here, a dry-run can be completed and the cloud sync task can be saved. The 
 
 First, ensure that TrueNAS is installed and a basic configuration is in place. Also, make sure that there is a pool with a dataset that the backup should be restored into. With this done, go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
 
-Next, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Pull`, the `Transfer Mode` to `SYNC`, the directory/files to the location (dataset) where the backup should be restored, select the `Credential` we created earlier, select the bucket containing the backup, and select the folder in the bucket containing the backup (if necessary). A schedule is probably not needed since the backup-restore won't be ongoing but you should scroll down to tick the `Use --fast-list` option.
+Next, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Pull`, the `Transfer Mode` to `SYNC`, the directory/files to the location (dataset) where the backup should be restored, select the `Credential` we created earlier, select the bucket containing the backup, and select the folder in the bucket containing the backup (if necessary - the list should autopopulate). A schedule is probably not needed since the backup-restore won't be ongoing but you should scroll down to tick the `Use --fast-list` option.
+
+If encryption was set up when the backup was created, the `Remote Encryption` and `Filename Encryption` boxes must also be ticked and the `Encryption Password` and `Encryption Salt` must be specified (the same password and salt used to create the encrypted backup in the first place). If the backup is encrypted then this step will be needed before the `folders` in the remote bucket can be listed.
+
+Now press the `Dry Run` button and, assuming everything checks out, press save. Finally, after saving, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
 
 ### UPS (NUT) Integration
 
