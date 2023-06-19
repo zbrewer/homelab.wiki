@@ -13,3 +13,14 @@ The Mellanox (and other) 10G NICs do tend to run a bit hot so following the inst
 Finally, I use OPNsense to segment my network into multiple VLANs so the LAN interface on the Mellanox card must be VLAN aware in Proxmox. This requires a bit of extra configuration to make sure that the correct VLAN IDs are available. See the instructions on the [Proxmox page](https://github.com/zbrewer/homelab/wiki/Proxmox#mellanox-nic) for more details.
 
 # Installation
+
+Numerous guide such as [this](https://protectli.com/kb/opnsense-on-proxmox-ve/), [this](https://www.wundertech.net/how-to-install-opnsense-in-proxmox/), or [this](https://www.zenarmor.com/docs/network-security-tutorials/opnsense-installation) exist for installing OPNsense in a VM. In order to avoid rehashing the instructions, the basic steps are this:
+
+1. Create virtual (bridge) interfaces for the LAN and WAN ports, tying them to the correct physical adapters.
+1. Set the LAN bridge interface to VLAN aware per the instructions on the [Proxmox page](https://github.com/zbrewer/homelab/wiki/Proxmox#mellanox-nic).
+1. Download the ISO file from the OPNsense website and upload it to Proxmox, as normal.
+1. Create a VM for OPNsense. Give it at least 8GB of storage (ideally more like 32GB), 4 CPUs (all available if the machine is primarily a router/firewall), set the CPU type to `host`, 8GB of RAM, and select one of the bridge interfaces (set the model to `VirtIO`).
+1. After creating the VM, go to its hardware page and select `add` to add the other (WAN or LAN) interface in the same way.
+1. Start the machine and follow the installation prompts. `ZFS` can be selected as the filesystem type and `Stripe` for its configuration.
+
+After installation, connect to the LAN port and visit `192.168.1.1` to access the web UI. Login with the username `root` and the password `opnsense` (this should be changed after initial login).
