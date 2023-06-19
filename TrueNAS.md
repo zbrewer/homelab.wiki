@@ -43,7 +43,11 @@ If this user will just exist for Samba authentication, the `Home Directory` can 
 
 ### Permissions
 
-After creating users and groups, the dataset that will be shared needs to be configured to use these for access control. This can be done by going to `Datasets`, selecting the dataset to configure, and clicking `Edit` next to `Permissions`. 
+After creating users and groups, the dataset that will be shared needs to be configured to use these for access control. This can be done by going to `Datasets`, selecting the dataset to configure, and clicking `Edit` next to `Permissions`. This will open the ACL Editor which can be used to set permissions for the dataset. One important note about this is that the `Read` **and** `Execute` permissions are needed to be able to list dataset/directory contents.
+
+Pre-set helpers exist for setting up home directory permissions and a few other common scenarios; however, another common set up that I had more initial trouble with was my `media` dataset. In this case, I wanted a group that allowed full access (read, write, and execute) and another group that just allowed reading (read, execute). I was able to get this to work with the `media-owners` and `media-readers` groups by configuring it in the following way. I did have to select the `Apply permissions recursively`, `Apply Owner`, and `Apply Group` options when initially setting up the ACL as well. I should also note that, while this provided a working setup, it may not be ideal and may need further tuning in the future.
+
+![Media ACLs](https://github.com/zbrewer/homelab/assets/1130885/e3f8db63-97ee-4085-98b5-5306126a360d)
 
 ### Shares
 
