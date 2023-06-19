@@ -55,6 +55,15 @@ CenturyLink connects over a VLAN, 201 in my case, so a new VLAN must be created 
 
 At this point, a reboot may be required but an IP address should be pulled by the WAN interface and populated on the `Lobby > Dashboard` page (under `Interfaces`).
 
+Because PPPoE is single-threaded on BSD (which OPNsense is built on), WAN performance is directly tied to single-threaded performance of the host's CPU. On a modern x86 machine (like the i7-8700T I'm using) the performance isn't a problem and getting 1G down/up should be doable with no further tweaks. That being said, some options do exist if necessary to try to improve performance. These tweaks are documented across the internet with a good reference source [here](https://binaryimpulse.com/2022/11/opnsense-performance-tuning-for-multi-gigabit-internet/); however, the basics are:
+
+1. Set `Multiqueue` to `8` under the Proxmox advances settings for the WAN bridge interface.
+1. Make sure all hardware offloading is disabled in OPNsense.
+1. Add three tunables under `System > Settings > Tunables`:
+    1. `net.isr.bindthreads` with a value of `1`.
+    1. `net.isr.maxthreads` with a value of `-1`.
+    1. `net.isr.dispatch` with a value of `deferred`.
+
 ### DHCP
 
 ### Inter-VLAN Access/Firewall Rules
