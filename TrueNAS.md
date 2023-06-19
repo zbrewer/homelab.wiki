@@ -22,7 +22,15 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 ### UPS (NUT) Integration
 
-First, set up NUT on a Raspberry Pi per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)).
+First, set up NUT on a Raspberry Pi per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)). Next go to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS`.
+
+Set the `Identifier` which is the name that was set when configuring NUT. For example, it would be `truenas-ups` if the command `upsc truenas-ups@localhost` is what it used to get the UPS status on the Raspberry Pi. The `UPS Mode` should be set to `Slave`, the `Remote Host` should be set to the IP address of the Raspberry Pi, the `Remote Port` should be `3493`, and the `Port or Hostname` option should be set to `auto`. Finally, the `Monitor User` and `Monitor Password` should be set to those configured when setting up NUT on the Raspberry Pi.
+
+From here, the shutdown behavior can be configured. I like to set the `Shutdown Mode` to `UPS goes on battery`, the `Shutdown Timer` to `60` (this is measured in seconds), and the `Shutdown Command` to `/sbin/shutdown -h`.
+
+Save this and, from the `Services` page, click the slider next to `UPS` to ensure it is running and tick the `Start Automatically` box to ensure that it starts at boot.
+
+At this point, the UPS integration should be successfully configured but you can unplug the UPS for 60s and wait to see if the TrueNAS box successfully starts to shut down.
 
 ### Data Protection
 
