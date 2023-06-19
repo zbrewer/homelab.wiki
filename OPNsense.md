@@ -1,7 +1,5 @@
 # Hardware/Prerequisites
 
-
-
 I use a virtualized [OPNsense](https://opnsense.org/) instance as my primary router/firewall. Virtualization allows me to utilize the hardware as more than just a firewall; for example, I can run a DNS server and UniFi controller on it as well. In addition, this allows me to take snapshots of the OPNsense VM for easy restore-ability if something goes wrong when changing configurations. That being said, there are downsides to this approach well documented on the internet such as taking down the entire network (router) whenever the host needs to reboot.
 
 Specifically, I am running OPNsense on a [Project TinyMiniMicro node: a Lenovo M920q](https://forums.servethehome.com/index.php?threads/lenovo-thinkcentre-thinkstation-tiny-project-tinyminimicro-reference-thread.34925/). Inside I have 16GB of RAM, an Intel i7-8700T processor (6c, 12t), and a 512 GB m.2 SSD. This is not only a physically compact machine but its power draw is relatively low and, under normal circumstances, it is relatively quiet.
@@ -24,3 +22,19 @@ Numerous guide such as [this](https://protectli.com/kb/opnsense-on-proxmox-ve/),
 1. Start the machine and follow the installation prompts. `ZFS` can be selected as the filesystem type and `Stripe` for its configuration.
 
 After installation, connect to the LAN port and visit `192.168.1.1` to access the web UI. Login with the username `root` and the password `opnsense` (this should be changed after initial login).
+
+# Setup
+
+### DNS
+
+### VLANS
+
+### CenturyLink PPPoE
+
+### DHCP
+
+### Inter-VLAN Access/Firewall Rules
+
+### Other Firewall Rules
+
+### DDNS Server
