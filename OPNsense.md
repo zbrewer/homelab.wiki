@@ -66,6 +66,8 @@ Because PPPoE is single-threaded on BSD (which OPNsense is built on), WAN perfor
 
 ### DHCP
 
+For any interfaces where its use is desired, the DHCP server can be configured under `Services > DHCPv4 > <interface_name>`. Check the `enable` box and set the DHCP range for the address range that should be assigned automatically. Then specify the DHCP server (if desired) and add any static mappings.
+
 ### Inter-VLAN Access/Firewall Rules
 
 ### Other Firewall Rules
