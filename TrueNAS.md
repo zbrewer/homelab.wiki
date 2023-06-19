@@ -8,10 +8,6 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 # Configuration
 
-### Samba
-
-### Samba Permissions
-
 ### UPS (NUT) Integration
 
 First, set up NUT on a Raspberry Pi per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)). Next go to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS`.
@@ -32,6 +28,22 @@ These are all configured under the `Data Protection` tab. In addition to the clo
 * S.M.A.R.T. Tests on all disks
     * Short test at 00:00 on Saturday
     * Long test at 00:00 on day 1 of the month
+
+# Samba
+
+### Users
+
+Before setting up a Samba share, users and groups that govern permissions must first be created. Start by creating groups under `Credentials > Local Groups' and pressing the `Add` button to create a new one. The name can be whatever you would like (as can the GID, generally) but the `Samba Authentication` box should be ticked since we would like to use the group for that purpose.
+
+Next, create necessary users by going to `Credentials > Local Users' and pressing the `Add` button. The full name is just descriptive and the username/password can be whatever you would like (these will be used for Samba credentials). The UID can, again, generally be whatever you would like that is available (generally keeping this the pre-populated default makes sense) and any necessary groups that were created can be selected under `Auxiliary Groups`.
+
+If this user will just exist for Samba authentication, the `Home Directory` can be set to `/nonexistent` and `Create Home Directory` can be unchecked. This will prevent an unused home directory from being created for the user. In this case, the `Shell` can also be set to `nologin` (`/usr/sbin/nologin`) to prevent any local login by the user. This helps increase security as well in case the account is compromised. Finally, ensure the `Samba Authentication` box is ticked and click `Save` to create the user.
+
+### Shares
+
+
+
+### Permissions
 
 # Cloud Sync (Backups)
 
