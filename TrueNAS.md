@@ -8,10 +8,6 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 # Configuration
 
-### Create Pool
-
-### Import Existing Pool
-
 ### Samba
 
 ### Samba Permissions
@@ -33,6 +29,10 @@ At this point, a basic (unencrypted) backup has been set up. This is convenient 
 From here, a dry-run can be completed and the cloud sync task can be saved. The first time it runs it will likely have to upload large amounts of data to create the initial backup but subsequent runs should just upload the changes. Note too that a `Bandwidth Limit` can be specified here to reduce the impact that large backup operations have on the network (at the expense of backup times).
 
 ### Cloud Sync Restore Instructions (Backblaze B2)
+
+First, ensure that TrueNAS is installed and a basic configuration is in place. Also, make sure that there is a pool with a dataset that the backup should be restored into. With this done, go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
+
+Next, in the TrueNAS UI go to `Data Protection` and click `Add` next to `Cloud Sync Tasks`. Set the `Direction` to `Pull`, the `Transfer Mode` to `SYNC`, the directory/files to the location (dataset) where the backup should be restored, select the `Credential` we created earlier, select the bucket containing the backup, and select the folder in the bucket containing the backup (if necessary). A schedule is probably not needed since the backup-restore won't be ongoing but you should scroll down to tick the `Use --fast-list` option.
 
 ### UPS (NUT) Integration
 
