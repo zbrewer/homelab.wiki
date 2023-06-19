@@ -11,6 +11,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Pi-hole](https://github.com/zbrewer/homelab/wiki/Pi-hole)
 * [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy)
 * [TrueNAS](https://github.com/zbrewer/homelab/wiki/TrueNAS)
+* [Network UPS Tools](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT))
 * [Plex](https://github.com/zbrewer/homelab/wiki/Plex)
 * [Docker](https://github.com/zbrewer/homelab/wiki/Docker)
 * [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack)
