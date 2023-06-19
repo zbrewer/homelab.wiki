@@ -5,6 +5,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 # Services
 
 * [Proxmox](https://github.com/zbrewer/homelab/wiki/Proxmox)
+* [Brocade ICX-7250](https://github.com/zbrewer/homelab/wiki/Brocade-ICX-7250)
 * [UniFi Controller](https://github.com/zbrewer/homelab/wiki/Unifi-Controller)
 * [Pi-hole](https://github.com/zbrewer/homelab/wiki/Pi-hole)
 * [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy)
