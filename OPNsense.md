@@ -90,15 +90,23 @@ To start, many of these devices rely on multicast for discovery. Since multicast
 
 In addition, the following firewall rules must be added to the client (Users and/or Guest) VLAN(s). Note that firewall aliases are extremely helpful when setting this up.
 
-| Service       | Protocol | Destination      | Destination Port |
-| ------------- | -------- | ---------------- | ---------------- |
-| Chromecast    | TCP      | <chromecast_ips> | 8008, 8009, 8443 |
-| Chromecast    | UDP      | <chromecast_ips> | 32768:61000      |
-| Plex          | TCP      | <plex_ips>       | 32400            |
-| Reverse Proxy | TCP      | <proxy_ips>      | 443              |
-| Tablo         | TCP      | <tablo_ips>      | 80, 8887         |
-| Samba         | TCP      | <samba_ips>      | 445              |
-| Steam Link    | TCP      | <steam_link_ips> | 27036, 27037     |
-| Steam Link    | UDP      | <steam_link_ips> | 27031, 27036     |
+| Service       | Protocol | Source             | Source Port     | Destination          | Destination Port |
+| ------------- | -------- | ------------------ | --------------- | -------------------- | ---------------- |
+| Chromecast    | TCP      | *                  | *               | <chromecasts>        | 8008, 8009, 8443 |
+| Chromecast    | UDP      | *                  | *               | <chromecasts>        | 32768:61000      |
+| Plex          | TCP      | *                  | *               | <plex_servers>       | 32400            |
+| Reverse Proxy | TCP      | *                  | *               | <reverse_proxy>      | 443              |
+| Tablo         | TCP      | *                  | *               | <tablo>              | 80, 8887         |
+| Samba         | TCP      | *                  | *               | <samba_server(s)>    | 445              |
+| Steam Link    | TCP      | <steam_link_hosts> | *               | <steam_link_clients> | 27036, 27037     |
+| Steam Link    | UDP      | <steam_link_hosts> | *               | <steam_link_clients> | 27031, 27036     |
+
+And the following rules must be added to the IoT VLAN:
+
+| Service       | Protocol | Source               | Source Port     | Destination         | Destination Port |
+| ------------- | -------- | -------------------- | --------------- | ------------------- | ---------------- |
+| Plex          | TCP      | <plex_players>       | *               | <plex_servers>      | 32400            |
+| Steam Link    | TCP      | <steam_link_clients> | *               | <steam_link_hosts>  | 27036, 27037     |
+| Steam Link    | UDP      | <steam_link_clients> | *               | <steam_link_hosts>  | 27031, 27036     |
 
 ### DDNS Server
