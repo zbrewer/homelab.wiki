@@ -122,3 +122,9 @@ In this example, `/mnt/tank/` is the location the data will be restored to, and 
 ```
 $ rclone --config rclone.conf sync b2-crypt local: --fast-list --progress
 ```
+
+# Configuration Backup/Restore
+
+The configuration file can be downloaded for backup by visiting `System Settings > General`, clicking on `Manage Configuration` in the upper right-hand corner, and selecting `Download File`. selecting `Export Password Secret Seed` on the subsequent dialog box will allow the configuration to be used on a new boot device if the current device becomes corrupted. That being said, this configuration now contains secrets and should not be stored publicly.
+
+The configuration can be restored using a similar process. Visit `System Settings > General`, click on `Manage Configuration` in the upper right-hand corner, and select `Upload File`. Choose the file (locally) and click `Upload`.
