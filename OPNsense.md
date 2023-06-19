@@ -72,9 +72,15 @@ For any interfaces where its use is desired, the DHCP server can be configured u
 
 By default, the OPNsense firewall doesn't include any firewall rules for a new interface meaning that all traffic is denied. Rules must be configured to permit the desired traffic while keeping in mind that they are generally evaluated top to bottom and the first rule that matches is applied. This means that, if a rule that allows the traffic is followed by one that would block it, the traffic is allowed.
 
-In general, I typically add three "default" rules to interfaces that are supposed to have limited access (no or restricted access across VLANs). These are (in top-to-bottom order):
+In general, I typically add five "default" rules to interfaces that are supposed to have limited access (no or restricted access across VLANs). These are all `in` rules and are (in top-to-bottom order):
 
-1. Prevent access to other VLANs. I do this by creating an alias for `InternalNetworks` that references all private IP ranges. Its type is `Network(s)` and its content is `10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`. I then create a rule on the interface of the VLAN I want to restrict and set the action to `Block` or `Reject`, the direction to `in`, the protocol/source/ports to `any`, and the destination to the `InternalNetworks` alias. This prevents any L3 access to other VLANs (and L2 traffic is already segmented by the VLANs themselves).
+1. Allow access specifically to the DNS server(s). This is necessary if the DNS server is on a different VLAN (for example, a Pi-Hole server) or if it is the firewall itself. The action for this rule is `Pass`, the source/port is `*` (any), the destination is the DNS server's IP (setting up an alias for this is nice), and the destination port is `53`.
+1. Prevent other access to the firewall (especially if the management application is set to listen on the interface but it shouldn't be accessed). The rule here is `Block` or `Reject` and the destination is `This Firewall`.
+1. Allow (L3) access to other devices on the same VLAN. This uses `<interface> net` as both the source and destination and the `Pass` action.
+1. Prevent access to other VLANs. I do this by creating an alias for `InternalNetworks` that references all private IP ranges. Its type is `Network(s)` and its content is `10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`. I then create a rule on the interface of the VLAN I want to restrict and set the action to `Block` or `Reject`, the protocol/source/ports to `*` (any), and the destination to the `InternalNetworks` alias. This prevents any L3 access to other VLANs (and L2 traffic is already segmented by the VLANs themselves).
+1. Allow access to all other destinations (namely, those that aren't internal). This rule is at the very bottom of the list and uses `*` (any) for the protocol, source, destination, and ports.
+
+At this point, access to other VLANs is not allowed except for the DNS server. Further holes can be punched through the firewall for access to devices on other VLANs (such as a reverse proxy) by creating `Pass` rules before the rule that blocks access to other VLANs. Internet access can be further restricted by adding more `Block` or `Reject` rules before the final rule that allows all remaining connections.
 
 ### Other Firewall Rules
 
