@@ -27,6 +27,14 @@ After installation, connect to the LAN port and visit `192.168.1.1` to access th
 
 ### DNS
 
+OPNsense includes an [Unbound](https://docs.opnsense.org/manual/unbound.html) DNS server that is enabled by default. That being said, a bit of extra configuration is required.
+
+First, go to `Services > Unbound DNS > General` and ensure that the `Enable`, `DNSSEC`, `DHCP Registration`, and `DHCP Static Mappings` options are all enabled.
+
+From there, go to `Services > Unbound DNS > DNS over TLS` to set up Cloudflare as the upstream DNS provider and to connect over TLS. Add 4 servers, each with the hostname `cloudflare-dns.com` and the port `853`. The IP addresses of the servers should be `1.1.1.1`, `1.0.0.1`, `2606:4700:4700::1111`, and `2606:4700:4700::1001`.
+
+After all settings are saved and applied, setting the OPNsense machine as the DNS server from a client computer (port `53`) and making DNS queries should work, with the queries logged in OPNsense. In addition, visiting [1.1.1.1/help](https://1.1.1.1/help) should show that the Cloudflare DNS servers are being used over TLS.
+
 ### VLANS
 
 ### CenturyLink PPPoE
