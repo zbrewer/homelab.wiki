@@ -4,7 +4,7 @@ Setup instructions for the ICX-7250 I use as my primary switch can be found in t
 
 # SSH Access
 
-When using Windows, Putty is able to SSH into the switch without issues; however, on Linux some extra config steps must be taken to ensure compatibility. Write the file [here](http://example.com) to `~/.ssh/config` replacing the IP address with that of the switch.
+When using Windows, Putty is able to SSH into the switch without issues; however, on Linux some extra config steps must be taken to ensure compatibility. Write the file [here](https://github.com/zbrewer/homelab/blob/main/configs/ssh/config) to `~/.ssh/config` replacing the IP address with that of the switch.
 
 # Backup/Restore
 
