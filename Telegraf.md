@@ -17,7 +17,7 @@ Running `sensors` should now output sensor readings.
 
 If installing on a node with a Mellanox NIC that should be monitored, Mellanox Framework Tools should also be installed and configured first. The install and initial configuration instructions can be found [here](https://enterprise-support.nvidia.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux).
 
-In order to start at boot, copy the [mellanox-tools.service](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/proxmox/mellanox_nic/mellanox-tools.service)) file to the `/etc/systemd/system/` directory and run the following commands to load and enable the service at boot:
+In order to start at boot, copy the [mellanox-tools.service](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/proxmox/mellanox_nic/mellanox-tools.service) file to the `/etc/systemd/system/` directory and run the following commands to load and enable the service at boot:
 
 ```
 $ systemctl daemon-reload
@@ -37,6 +37,8 @@ $ apt-get install telegraf
 ```
 
 Now make sure the correct telegraf config file is copied over to `/etc/telegraf/telegraf.conf`. Make sure to replace the API token placeholder for InfluxDB with a token that has write permissions. Then run `systemd enable --now telegraf` to start telegraf and make sure it restarts at boot. Metrics should now be available in InfluxDB and viewable in the query builder.
+
+**Note:** If exporting metrics from the Proxmox built-in external metric server integration and Telegraf, metric conflicts may exist (both try to write different values to the same metric for the same host). To avoid this, ensure that duplicate metrics aren't exported, set the `hostname` in `telegraf.conf` to overwrite the system hostname, or write data to different buckets.
 
 If using telegraf to export Mellanox NIC temperatures on a node with the Mellanox Firmware Tools installed, copy the [sudoers file](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/proxmox/mellanox_nic/telegraf-sudoers) to `/etc/sudoers.d/telegraf` in order to enable telegraf to have access to `mget_temp` without a password. The device ID in the `exec` command in the telegraf config might also have to be changed to match the installed device. Mellanox devices can be listed with `mst status` and the `exec` command can be tested from the command line with the new device ID before updating the telegraf config.
 
