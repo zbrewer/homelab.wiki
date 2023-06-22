@@ -14,6 +14,10 @@ The Pi-Hole management console can be accessed at https://<pi-hole_ip_address>/a
 
 The upstream DNS server used by Pi-hole can be set on the `Setting > DNS` configuration page on the web UI. This should be set to the address of the Unbound DNS server if using both in conjunction. The `Use Conditional Forwarding` option on this page can also be checked, specifying the gateway IP address and the local network address space (such as `10.0.0.0/8`) in order to try to resolve hostnames in Pi-hole.
 
+### Cross-Subnet Support
+
+By default, the Pi-Hole will only respond to queries from the same subnet. In order to allow queries from all subnets, go to `Setting > DNS` in the Pi-Hole admin console and, under `Interface Settings` select `Respond only on interface eth0` or `Permit all origins`.
+
 ### Router/Client Setup
 
 In order to use Pi-hole as the DNS resolver for client devices, they must be configured to use the Pi-hole as their DNS server. This can be done by specifying the Pi-hole's IP address on each client device in the network settings or by specifying it as the DNS server in the DHCP configuration on the DHCP server. DHCP clients will need to disconnect and reconnect to the network to pick up the changes.
