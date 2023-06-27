@@ -13,6 +13,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [TrueNAS](https://github.com/zbrewer/homelab/wiki/TrueNAS)
 * [Network UPS Tools](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT))
 * [Plex](https://github.com/zbrewer/homelab/wiki/Plex)
+* [Tailscale](https://github.com/zbrewer/homelab/wiki/Tailscale)
 * [Docker](https://github.com/zbrewer/homelab/wiki/Docker)
 * [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack)
 * [Telegraf](https://github.com/zbrewer/homelab/wiki/Telegraf)
