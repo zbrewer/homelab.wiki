@@ -324,4 +324,129 @@ The main network firewall (not the machine's firewall) must also be configured t
 
 Firewall rules for the `VPN` VLAN must also be configured as desired. In my case, to allow access to the Tablo, the same `Tablo` rule described [here](https://github.com/zbrewer/homelab/wiki/OPNsense#other-firewall-rules) must be added and a [mDNS repeater](https://docs.opnsense.org/manual/how-tos/multicast-dns.html) must be enabled across the `VPN` and `IoT` VLANs (or whichever the Tablo and VPN use) as described in the same section.
 
-# Client Configuration
+# Client Configuration Infrastructure
+
+A script can be be used to automate some of the process of generating new client configs. Start by creating a directory for the configs and copying the sample config over:
+
+```
+$ mkdir -p ~/client-configs/files
+$ cp /usr/share/doc/openvpn/examples/sample-config-files/client.conf ~/client-configs/base.conf
+```
+
+Edit the `base.conf` file to match the server's configuration. Name, change `dev tun` to `dev tap`, set the `remote` to either the server's public IP or domain (as appropriate), set the `remote` port and `proto` as appropriate, uncomment the `user` and `group` directives in the same way as the server config (changing the group to `nogroup`), comment out the `ca`/`cert`/`key`/`tls-auth` directives (they will be replaced below), set the cipher to `AES-256-GCM` to match the server, and set `auth SHA256`.
+
+It is also very important to add the line `key-direction 1` somewhere in the config file.
+
+Then, at the bottom of the file, add a few commented out lines for the DNS configuration. The appropriate lines will be commented out based on the client's configuration once the client config has been created:
+
+```
+# resolvconf
+; script-security 2
+; up /etc/openvpn/update-resolv-conf
+; down /etc/openvpn/update-resolv-conf
+
+# systemd-resolved
+; script-security 2
+; up /etc/openvpn/update-resolv-conf
+; down /etc/openvpn/update-resolv-conf
+```
+
+At this point, the base client config should have the following options set (along with some defaults):
+
+```
+dev tap
+
+remote <server_ip> 1194
+proto udp
+
+user nobody
+group nogroup
+
+;ca ca.crt
+;cert client.crt
+;key client.key
+;tls-auth ta.key 1
+
+cipher AES-256-GCM
+auth SHA256
+
+key-direction 1
+
+# resolvconf
+; script-security 2
+; up /etc/openvpn/update-resolv-conf
+; down /etc/openvpn/update-resolv-conf
+
+# systemd-resolved
+; script-security 2
+; up /etc/openvpn/update-resolv-conf
+; down /etc/openvpn/update-resolv-conf
+```
+
+Now create the script to generate the client config at `~/client-configs/make_config.sh`. Edit it to contain the following:
+
+```
+#!/bin/bash
+ 
+# First argument: Client identifier
+ 
+KEY_DIR=~/client-configs/keys
+OUTPUT_DIR=~/client-configs/files
+BASE_CONFIG=~/client-configs/base.conf
+ 
+cat ${BASE_CONFIG} \
+    <(echo -e '<ca>') \
+    ${KEY_DIR}/ca.crt \
+    <(echo -e '</ca>\n<cert>') \
+    ${KEY_DIR}/${1}.crt \
+    <(echo -e '</cert>\n<key>') \
+    ${KEY_DIR}/${1}.key \
+    <(echo -e '</key>\n<tls-crypt>') \
+    ${KEY_DIR}/ta.key \
+    <(echo -e '</tls-crypt>') \
+    > ${OUTPUT_DIR}/${1}.ovpn
+```
+
+Make the script executable and then generate the first config with the following commands:
+
+```
+$ chmod 700 ~/client-configs/make_config.sh
+$ ~/client-configs/make_config.sh <client_name>
+```
+
+This will create a `<client_name>.ovpn` file in `~/client-configs/files` that should be copied to the client itself.
+
+# Adding a Client
+
+First generate the keys.
+
+From the OpenVPN server:
+
+```
+$ cd ~/easy-rsa
+$ ./easyrsa gen-req <client_name> nopass
+$ cp pki/private/<client_name>.key ~/client-configs/keys/
+```
+
+From the CA machine:
+
+```
+$ scp <username>@<openvpn_ip>:/home/<username>/easy-rsa/pki/reqs/<client_name>.req /tmp
+$ cd ~/easy-rsa
+$ ./easyrsa import-req /tmp/<client_name>.req <client_name>
+$ ./easyrsa sign-req client <client_name>
+$ scp ~/easy-rsa/pki/issued/<client_name>.crt <username>@<openvpn_ip>:/tmp
+```
+
+Now, return to the OpenVPN server and copy the signed key to the `client-configs` directory:
+
+```
+$ cp /tmp/<client_name>.crt ~/client-configs/keys/
+$ sudo chown <username>.<username> ~/client-configs/keys/*
+```
+
+The config can then be created by running the script:
+
+```
+$ ~/client-configs/make_config.sh <client_name>
+```
