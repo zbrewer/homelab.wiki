@@ -450,3 +450,32 @@ The config can then be created by running the script:
 ```
 $ ~/client-configs/make_config.sh <client_name>
 ```
+
+# Setting up Clients
+
+### Linux (Ubuntu)
+
+Install the `openvpn` package and then check to see if `systemd-resolved` is being used by checking the contents of `/etc/resolv.conf`. If it contains something to the effect of `# This file is managed by man:systemd-resolved(8). Do not edit.` and the nameserver is specified as `nameserver 127.0.0.53` then it is being managed with `systemd-resolved`.
+
+In that case, install the `openvpn-systemd-resolved` package and uncomment the following lines from the `.ovpn` file:
+
+```
+script-security 2
+up /etc/openvpn/update-systemd-resolved
+down /etc/openvpn/update-systemd-resolved
+down-pre
+dhcp-option DOMAIN-ROUTE .
+```
+
+If not using `systemd-resolved`, uncomment the following lines instead:
+
+```
+script-security 2
+up /etc/openvpn/update-resolv-conf
+down /etc/openvpn/update-resolv-conf
+```
+
+A connection can now be established with the following command:
+```
+$ sudo openvpn --config <client>.ovpn
+```
