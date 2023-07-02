@@ -221,10 +221,51 @@ Finally, in order to set up ethernet bridging, `dev tun` must be replaced with `
 ```
 ;dev tun
 dev tap0
-...
+
 ;server 10.8.0.0 255.255.255.0
-...
+
 server-bridge 10.0.200.12 255.255.255.0 10.0.200.150 10.0.200.199
+```
+
+In addition, the start and stop scripts for the bridge device should be copied from `/usr/share/doc/openvpn/examples/sample-scripts`:
+
+```
+$ sudo cp /usr/share/doc/openvpn/examples/sample-scripts/bridge-start /etc/openvpn/server/
+$ sudo cp /usr/share/doc/openvpn/examples/sample-scripts/bridge-stop /etc/openvpn/server/
+```
+
+The stop script should work as intended but the start script needs to add the following lines to re-assign the default route after creating the new interfaces (with the IP address replaced as appropriate):
+
+```
+eth_gateway="10.0.200.1"
+route add default gw $eth_gateway
+```
+
+DNS also needs to be preserved by creating a directory/file at `/etc/systemd/resolved.conf.d/dns_servers.conf` with the following contents (replacing the DNS server IPs as appropriate):
+
+```
+[Resolve]
+DNS=8.8.8.8 1.1.1.1
+```
+
+Then run `$ sudo systemctl restart systemd-resolved` to re-load this file.
+
+Next, run the script to create the new interfaces and some additional commands to allow traffic over them:
+
+```
+$ sudo /etc/openvpn/server/bridge-start
+$ iptables -A INPUT -i tap0 -j ACCEPT
+$ iptables -A INPUT -i br0 -j ACCEPT
+$ iptables -A FORWARD -i br0 -j ACCEPT
+```
+
+At this point, `$ ip addr` should show the new interfaces, pinging a remote address should work, and DNS lookups (using `nslookup`) should resolve correctly. Run `$ sudo /etc/openvpn/server/bridge-stop` to remove the extra interfaces and check that it was successful with `$ ip addr`.
+
+Ensure that these scripts run automatically by editing `/lib/systemd/system/openvpn-server@.service` and adding the following lines to the bottom of the `[Service]` block:
+
+```
+ExecStartPre=/etc/openvpn/server/bridge-start
+ExecStopPost=/etc/openvpn/server/bridge-stop
 ```
 
 ### Firewall Setup
