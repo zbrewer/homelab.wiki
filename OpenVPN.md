@@ -76,6 +76,157 @@ A DDNS server can be set up in a variety of ways including using the [OPNsense p
 
 ### Server Installation
 
+I based this setup on the guide [here](https://www.digitalocean.com/community/tutorials/how-to-set-up-and-configure-an-openvpn-server-on-ubuntu-20-04) as well as the OpenVPN instructions [here](https://openvpn.net/community-resources/ethernet-bridging/) for ethernet bridging.
+
+The start is similar to the setup for the CA by installing packages and creating the key infrastructure:
+
+```
+$ sudo apt-get update
+$ sudo apt-get install openvpn easy-rsa bridge-utils net-tools
+$ mkdir ~/easy-rsa
+$ ln -s /usr/share/easy-rsa/* ~/easy-rsa/
+$ sudo chown <username> ~/easy-rsa
+$ chmod 700 ~/easy-rsa
+```
+
+> Note: `bridge-utils` are needed to set up the ethernet bridge and `net-tools` are needed to install `ifconfig` which is used by the script that creates the bridge interface used by OpenVPN.
+
+Now the vars must be set up for the OpenVPN server. These are still created at `~/easy-rsa/vars` but this time only include the following two lines:
+
+```
+set_var EASYRSA_ALGO "ec"
+set_var EASYRSA_DIGEST "sha512"
+```
+
+From here, the key infrastructure can be created and a signing request can be made for the server's public key:
+
+```
+$ cd easy-rsa
+$ ./easyrsa init-pki
+$ ./easyrsa gen-req <server> nopass
+$ sudo cp ~/easy-rsa/pki/private/server.key /etc/openvpn/server/
+```
+
+> Note that `<server>` is a placeholder for the common name of the server. Anything (such as the hostname) can be used although there are places later where this must be substituted as well.
+
+After this, the signing request must be copied to the CA machine so that the key can be signed and copied back (along with the CA's public key in `ca.crt`). From the CA machine:
+
+```
+$ scp <username>@<openvpn_ip>:/home/<username>/easy-rsa/pki/reqs/<server>.req /tmp
+$ cd ~/easy-rsa
+$ ./easyrsa import-req /tmp/<server>.req <server>
+$ ./easyrsa sign-req server <server>
+$ scp ~/easy-rsa/pki/issued/<server>.crt <username>@<openvpn_ip>:/tmp
+$ scp ~/easy-rsa/pki/ca.crt <username>@<openvpn_ip>:/tmp
+```
+
+With this done, return to the OpenVPN server and copy the `ca.crt` and `<server>.crt` files to the appropriate location:
+
+```
+$ sudo cp /tmp/ca.crt /etc/openvpn/server/
+$ sudo cp /tmp/<server>.crt /etc/openvpn/server/
+```
+
+A tls-crypt pre-shared key will also be created and copied into this directory:
+
+```
+$ cd ~/easy-rsa
+$ openvpn --genkey --secret ta.key
+$ sudo cp ta.key /etc/openvpn/server/
+```
+
+After that, keys for the first client can be created. From the OpenVPN server:
+
+```
+$ mkdir -p ~/client-configs/keys
+$ chmod -R 700 ~/client-configs
+$ cd ~/easy-rsa
+$ ./easyrsa gen-req <client_name> nopass
+$ cp pki/private/<client_name>.key ~/client-configs/keys/
+```
+
+And once again from the CA machine:
+
+```
+$ scp <username>@<openvpn_ip>:/home/<username>/easy-rsa/pki/reqs/<client_name>.req /tmp
+$ cd ~/easy-rsa
+$ ./easyrsa import-req /tmp/<client_name>.req <client_name>
+$ ./easyrsa sign-req client <client_name>
+$ scp ~/easy-rsa/pki/issued/<client_name>.crt <username>@<openvpn_ip>:/tmp
+```
+
+Now, return to the OpenVPN server and copy all of the generated secrets needed by the client to the `client-configs` directory:
+
+```
+$ cp /tmp/<client_name>.crt ~/client-configs/keys/
+$ cp ~/easy-rsa/ta.key ~/client-configs/keys/
+$ sudo cp /etc/openvpn/server/ca.crt ~/client-configs/keys/
+$ sudo chown <username>.<username> ~/client-configs/keys/*
+```
+
+Next, create the initial config file for the server by copying the template (replacing the name of the file with the friendly name of the server selected earlier):
+
+```
+$ sudo cp /usr/share/doc/openvpn/examples/sample-config-files/server.conf /etc/openvpn/server/<server>.conf
+```
+
+Begin editing this file. First find the `tls-auth` line and comment out the existing configuration and replace it with a `tls-crypt` cirective:
+
+```
+;tls-auth ta.key 0 # This file is secret
+tls-crypt /etc/openvpn/server/ta.key
+```
+
+Next, find the `cipher` line and change it to `AES-256-GCM` and add a new line below it that specifies `auth SHA256`.
+
+```
+;cipher AES-256-CBC
+cipher AES-256-GCM
+auth SHA256
+```
+
+After that, comment out the diffie-hellman seed file (`dh` directive, filename may be different) and add `dh none`:
+
+```
+;dh dh2048.pem
+dh none
+```
+
+Uncomment the following lines to reduce privileges once the server is running. Note that the group must be changed from the default `nobody` to `nogroup` on Ubuntu.
+
+```
+user nobody
+group nogroup
+```
+
+The DNS servers must also be configured by uncommenting the `redirect-gateway` line and setting a `dhcp-option DNS` directive with the appropriate DNS server(s):
+
+```
+push "redirect-gateway def1 bypass-dhcp"
+
+push "dhcp-option DNS 8.8.8.8"
+push "dhcp-option DNS 8.8.4.4"
+```
+
+The `cert`, `key`, and `ca` must also be updated to use the absolute path of their location:
+
+```
+ca /etc/openvpn/server/ca.crt
+cert /etc/openvpn/server/<server>.crt
+key /etc/openvpn/server/<server>.key
+```
+
+Finally, in order to set up ethernet bridging, `dev tun` must be replaced with `dev tap0` and the `server` directive must be replaced with `server-bridge`. The `server-bridge` directive specifies the IP address of the server, the netmask, and then the first/last IP address of the range of addresses to assign to connected clients. This will look like the following:
+
+```
+;dev tun
+dev tap0
+...
+;server 10.8.0.0 255.255.255.0
+...
+server-bridge 10.0.200.12 255.255.255.0 10.0.200.150 10.0.200.199
+```
+
 ### Firewall Setup
 
 # Client Configuration
