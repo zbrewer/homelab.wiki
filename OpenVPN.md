@@ -268,6 +268,56 @@ ExecStartPre=/etc/openvpn/server/bridge-start
 ExecStopPost=/etc/openvpn/server/bridge-stop
 ```
 
+The server networking configuration must be edited a little more at this point to allow IP forwarding: Edit `/etc/sysctl.conf` and uncomment the `net.ipv4.ip_forward = 1` line. Then run `$ sudo sysctl -p` to reload the file.
+
+Edit the `/etc/ufw/before.rules` file to contain the following lines at the very top (with `br0` and the IP range replaced as appropriate):
+
+```
+# START OPENVPN RULES
+# NAT table rules
+*nat
+:POSTROUTING ACCEPT [0:0]
+# Allow traffic from OpenVPN client to br0
+-A POSTROUTING -s 10.0.200.0/24 -o br0 -j MASQUERADE
+COMMIT
+# END OPENVPN RULES
+```
+
+The `/etc/default/ufw` needs to be edited next to change the `DEFAULT_FORWARD_POLICY` from `DROP` to `ACCEPT`:
+
+```
+DEFAULT_FORWARD_POLICY="ACCEPT"
+```
+
+Finally, allow connections to the OpenVPN server through the appropriate port/protocol and restart the Ubuntu Firewall:
+
+```
+$ sudo ufw allow 1194/udp
+$ sudo ufw disable
+$ sudo ufw enable
+```
+
+### Testing/Enabling
+
+Local testing can be done by running OpenVPN directly from the command line:
+
+```
+$ openvpn /etc/openvpn/server/<server>.conf
+```
+
+Once this doesn't show errors, the service can be registered and then started with:
+
+```
+$ sudo systemctl -f enable openvpn-server@<server>.service
+$ sudo systemctl start openvpn-server@<server>.service
+```
+
+Its status can then be checked to ensure that it started correctly:
+
+```
+$ sudo systemctl status openvpn-server@<server>.service
+```
+
 ### Firewall Setup
 
 # Client Configuration
