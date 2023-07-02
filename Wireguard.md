@@ -53,8 +53,70 @@ The server status can be shown with `$ sudo systemctl status wg-quick@wg0` and t
 
 # Client Configuration
 
+Client configurations must first be created on the client themselves and then added to the Wireguard server.
+
 ### Android/ChromeOS
 
 The official Wireguard app can be installed on Android or ChromeOS and configured for use. Create a new connection in the app and a new public/private key pair can be generated for you. The `name` can be whatever you would like (descriptive name) and the `DNS servers` should be set to the servers you would like to use. This can be a private/internal IP if you would like to use something like a Pi-Hole or it can be public servers. The `Addresses` act like DHCP reservations and determine what IP address the device will effectively have on the VPN connection. This should likely be expressed as a specific address (/32) and should not conflict with any other assignments.
 
-Next, add a peer for the Wireguard server. Fill out the server's `Public key` (you can see this with the `$ sudo wg` command on the server) and set the `Allowed IPs` for the connection. These are the IP addresses that should be connected to over the VPN. Setting this to `0.0.0.0/0` will route all traffic over the VPN while setting it to something like `10.0.0.0/8` will route all traffic to IPs in the form 10.x.x.x. The `Endpoint` should specify the public domain name or IP address of the Wireguard server.
+Next, add a peer for the Wireguard server. Fill out the server's `Public key` (you can see this with the `$ sudo wg` command on the server) and set the `Allowed IPs` for the connection. These are the IP addresses that should be connected to over the VPN. Setting this to `0.0.0.0/0` will route all traffic over the VPN while setting it to something like `10.0.0.0/8` will route all traffic to IPs in the form 10.x.x.x. The `Endpoint` should specify the public domain name or IP address of the Wireguard server as well as the port. For example: `vpn.brew.foo:41194`.
+
+### Linux
+
+The Linux client setup is extremely similar to the server:
+
+```
+$ sudo apt-get update
+$ sudo apt-get install wireguard
+$ sudo -i
+$ cd /etc/wireguard
+$ umask 077; wg genkey | tee privatekey | wg pubkey > publickey
+$ umask 077; touch wg0.conf
+```
+
+Then, edit `/etc/wireguard/wg0.conf` so that it contains the following:
+
+```
+[Interface]
+# The client's private key
+PrivateKey = <private_key>
+ 
+# The client's IP address on the VPN
+Address = 10.0.200.20/32
+ 
+[Peer]
+# The server's public key
+PublicKey = <public_key>
+ 
+# IPs to route over the VPN. 0.0.0.0/0 routes all traffic.
+AllowedIPs = 10.0.0.0/16
+ 
+# The server's public IPv4/IPv6 address and port
+Endpoint = vpn.brew.foo:41194
+```
+
+The client can then be started/optionally enabled in the same way as the server:
+
+```
+$ sudo systemctl enable wg-quick@wg0
+$ sudo systemctl start wg-quick@wg0
+```
+
+### Adding Clients to the Wireguard Server
+
+In order for the connection to be established and begin working, the clients must also be added to the Wireguard server. Append the following to the end of `/etc/wireguard/wg0.conf`:
+
+```
+[Peer]
+PublicKey = <public_key>
+AllowedIPs = 10.0.200.20/32
+```
+
+In this case, the `AllowedIPs` should match the address of the client. Restart the server for the new config to take effect:
+
+```
+$ sudo systemctl stop wg-quick@wg0
+$ sudo systemctl start wg-quick@wg0
+```
+
+Client connections to the Wireguard server should now work.
