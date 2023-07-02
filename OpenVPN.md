@@ -320,4 +320,8 @@ $ sudo systemctl status openvpn-server@<server>.service
 
 ### Firewall Setup
 
+The main network firewall (not the machine's firewall) must also be configured to allow a port forward on the appropriate port (typically 1194/UDP) to the OpenVPN server.
+
+Firewall rules for the `VPN` VLAN must also be configured as desired. In my case, to allow access to the Tablo, the same `Tablo` rule described [here](https://github.com/zbrewer/homelab/wiki/OPNsense#other-firewall-rules) must be added and a [mDNS repeater](https://docs.opnsense.org/manual/how-tos/multicast-dns.html) must be enabled across the `VPN` and `IoT` VLANs (or whichever the Tablo and VPN use) as described in the same section.
+
 # Client Configuration
