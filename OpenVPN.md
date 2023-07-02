@@ -30,7 +30,47 @@ A more detailed guide (that I used when setting this up initially) can be found 
 
 ### Certificate Authority
 
+As alluded to earlier, a certificate authority is needed to serve as the root source of trust. While it is possible to use the same machine as the OpenVPN server for this, there are some security implications to doing that. Instead, a separate machine (or container in my case) should be used that can be powered-off when not actively signing keys.
+
+The guide [here](https://www.digitalocean.com/community/tutorials/how-to-set-up-and-configure-a-certificate-authority-ca-on-ubuntu-20-04) describes the process of setting up a Certificate Authority in more detail but in general the steps are:
+
+Install packages and setup directories (as a non-root user):
+```
+$ sudo apt-get update
+$ sudo apt-get install easy-rsa
+$ mkdir ~/easy-rsa
+$ ln -s /usr/share/easy-rsa/* ~/easy-rsa/
+$ chmod 700 ~/easy-rsa
+$ cd ~/easy-rsa
+$ ./easyrsa init-pki
+```
+
+Set the vars needed for the certificate authority by creating the `~/easy-rsa/vars` file with the following contents (edited as necessary):
+
+```
+set_var EASYRSA_REQ_COUNTRY    "US"
+set_var EASYRSA_REQ_PROVINCE   "Colorado"
+set_var EASYRSA_REQ_CITY       "Denver"
+set_var EASYRSA_REQ_ORG        "Brewer"
+set_var EASYRSA_REQ_EMAIL      "admin@brew.foo"
+set_var EASYRSA_REQ_OU         "Family"
+set_var EASYRSA_ALGO           "ec"
+set_var EASYRSA_DIGEST         "sha512"
+```
+
+The following command can then be run from the `easy-rsa` directory to setup the CA. This will also ask for a password that will be used when signing certificates in the future.
+
+```
+$ ./easyrsa build-ca
+```
+
+The public and private keys can now be found at `~/easy-rsa/pki/ca.crt` and `~/easy-rsa/pki/private/ca.key` respectively.
+
 ### DDNS Server
+
+In order to connect to the VPN remotely, the client config will eventually need to include the public IP of the OpenVPN server. While this IP could be used directly if it is a static IP or if it practically doesn't change, a DDNS setup will allow a (sub) domain to point to the public IP so that it doesn't have to be updated in the config whenever it changes and changes while you are away from the VPN server (and therefore don't know the new IP) don't break the configuration.
+
+A DDNS server can be set up in a variety of ways including using the [OPNsense plugin](https://github.com/zbrewer/homelab/wiki/OPNsense#ddns-server).
 
 # Installation
 
