@@ -39,3 +39,22 @@ PrivateKey = <private_key>
 PostUp = iptables -A FORWARD -i wg0 -j ACCEPT; iptables -A FORWARD -o wg0 -j ACCEPT; iptables -t nat -A POSTROUTING -o ens18 -j MASQUERADE
 PostDown = iptables -D FORWARD -i wg0 -j ACCEPT; iptables -D FORWARD -o wg0 -j ACCEPT; iptables -t nat -D POSTROUTING -o ens18 -j MASQUERADE
 ```
+
+The `Address` should be the address of the Wireguard server. `<private_key>` should be replaced by the key generated earlier, and `ens18` should be replaced with the ethernet interface name if it is different.
+
+The server can then be enabled and started with:
+
+```
+$ sudo systemctl enable wg-quick@wg0
+$ sudo systemctl start wg-quick@wg0
+```
+
+The server status can be shown with `$ sudo systemctl status wg-quick@wg0` and the wireguard status can be seen with `$ sudo wg show`. In addition, a new `wg0` interface should show up on the machine when listing interfaces (such as with `$ ip addr`).
+
+# Client Configuration
+
+### Android/ChromeOS
+
+The official Wireguard app can be installed on Android or ChromeOS and configured for use. Create a new connection in the app and a new public/private key pair can be generated for you. The `name` can be whatever you would like (descriptive name) and the `DNS servers` should be set to the servers you would like to use. This can be a private/internal IP if you would like to use something like a Pi-Hole or it can be public servers. The `Addresses` act like DHCP reservations and determine what IP address the device will effectively have on the VPN connection. This should likely be expressed as a specific address (/32) and should not conflict with any other assignments.
+
+Next, add a peer for the Wireguard server. Fill out the server's `Public key` (you can see this with the `$ sudo wg` command on the server) and set the `Allowed IPs` for the connection. These are the IP addresses that should be connected to over the VPN. Setting this to `0.0.0.0/0` will route all traffic over the VPN while setting it to something like `10.0.0.0/8` will route all traffic to IPs in the form 10.x.x.x. The `Endpoint` should specify the public domain name or IP address of the Wireguard server.
