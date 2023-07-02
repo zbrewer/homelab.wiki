@@ -14,6 +14,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Network UPS Tools](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT))
 * [Plex](https://github.com/zbrewer/homelab/wiki/Plex)
 * [Tailscale](https://github.com/zbrewer/homelab/wiki/Tailscale)
+* [OpenVPN](https://github.com/zbrewer/homelab/wiki/OpenVPN)
 * [Docker](https://github.com/zbrewer/homelab/wiki/Docker)
 * [Tautulli](https://github.com/zbrewer/homelab/wiki/Tautulli)
 * [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack)
