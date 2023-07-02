@@ -51,6 +51,10 @@ $ sudo systemctl start wg-quick@wg0
 
 The server status can be shown with `$ sudo systemctl status wg-quick@wg0` and the wireguard status can be seen with `$ sudo wg show`. In addition, a new `wg0` interface should show up on the machine when listing interfaces (such as with `$ ip addr`).
 
+# Firewall Setup
+
+The firewall must also be configured to forward traffic from the chosen Wireguard port (UDP) on the WAN interface to the Wireguard server. Without this, Wireguard connections can't be established remotely.
+
 # Client Configuration
 
 Client configurations must first be created on the client themselves and then added to the Wireguard server.
