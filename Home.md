@@ -15,6 +15,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Plex](https://github.com/zbrewer/homelab/wiki/Plex)
 * [Tailscale](https://github.com/zbrewer/homelab/wiki/Tailscale)
 * [OpenVPN](https://github.com/zbrewer/homelab/wiki/OpenVPN)
+* [Wireguard](https://github.com/zbrewer/homelab/wiki/Wireguard)
 * [Docker](https://github.com/zbrewer/homelab/wiki/Docker)
 * [Tautulli](https://github.com/zbrewer/homelab/wiki/Tautulli)
 * [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack)
