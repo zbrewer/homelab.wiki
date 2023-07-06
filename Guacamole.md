@@ -15,3 +15,19 @@ $ docker run --rm guacamole/guacamole /opt/guacamole/bin/initdb.sh --postgresql 
 Now place the [docker-compose.yaml](https://github.com/zbrewer/homelab/blob/main/configs/docker/guacamole/docker-compose.yaml) file for the Guacamole stack in this `guacamole` directory and run it with `$ docker compose up -d`. This will create the database, all other directories, and start the stack.
 
 Once it is running, navigate to `http://<docker-ip>:8080/guacamole` to visit the UI and login. The default username is `guacadmin` and the default password (which should be changed immediately) is also `guacadmin`.
+
+# Use
+
+### Windows
+
+RDP must first be enabled on the host machine and appropriate ports opened on any firewalls. Once that is done, add a new connection to Guacamole.
+
+The connection `Name` can be whatever you want it to be (descriptive name) but the `Protocol` should be `RDP`. Then, under the `Parameters` section, set the `Hostname` to the IP address of the remote computer and the port to the port in use (3389 by default).
+
+Then, under `Authentication`, set the `Security mode` to `NLA` and check the `Ignore server certificate` box. Finally, in this same section, set the `Username` and `Domain` (leaving the `Password` blank will cause Guacamole to prompt for it at connection time).
+
+The `Username` should either be the email address associated with the Microsoft Account used to login or the local username if using a local account. The `Domain` should be `MicrosoftAccount` if using a Microsoft Account or the comouter's hostname (in all caps) if using a local account.
+
+There are several important caveats to make note of. First, the "Home" edition of Windows doesn't support remote connections so a higher SKU like Pro or Education is needed. Second, make sure the user that will be used is listed as allowing remote connections in the Windows settings on the host. Third, if the remote user is the same as the local user, the remote connection will "take over" and the local connection will change to the lock screen; however, all running applications will remain open. This leads to a seamless transition. On the other hand, if a new user is signed in remotely, the local user will be notified and, if they accept, will be signed out so the remote user can be signed in instead.
+
+Finally, if using a Microsoft Account and the password isn't being accepted, make sure that it has been used to log in to the computer since the last time it was changed online. This can be done by just unlocking the computer with the password (as opposed to the PIN) from the lock screen. This will cause it to be cached locally and accepted for RDP connections.
