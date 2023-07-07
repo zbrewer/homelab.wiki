@@ -31,3 +31,16 @@ The `Username` should either be the email address associated with the Microsoft 
 There are several important caveats to make note of. First, the "Home" edition of Windows doesn't support remote connections so a higher SKU like Pro or Education is needed. Second, make sure the user that will be used is listed as allowing remote connections in the Windows settings on the host. Third, if the remote user is the same as the local user, the remote connection will "take over" and the local connection will change to the lock screen; however, all running applications will remain open. This leads to a seamless transition. On the other hand, if a new user is signed in remotely, the local user will be notified and, if they accept, will be signed out so the remote user can be signed in instead.
 
 Finally, if using a Microsoft Account and the password isn't being accepted, make sure that it has been used to log in to the computer since the last time it was changed online. This can be done by just unlocking the computer with the password (as opposed to the PIN) from the lock screen. This will cause it to be cached locally and accepted for RDP connections.
+
+# Wake-on-LAN (WOL)
+
+Guacamole can send wake-on-lan magic packets to wake up sleeping computers before trying to connect. This allows you to use power-saving features but still connect remotely at any time. In order to set this up, first configure the BIOS of the target computer to enable WOL and then set this functionality up in the target machine's operating system. Many guides exist online discussing how to do this so I won't go into detail here.
+
+With that done, test the WOL configuration by sending a magic packet from another computer (Linux example given). Put the target to sleep and then run the following commands to install and use wakeonlan. This must be done from the same network segment (VLAN) as it relies on broadcast traffic.
+
+```
+$ sudo apt-get update && sudo apt-get install wakeonlan
+$ wakeonlan <target_mac_address>
+```
+
+If the target computer successfully wakes up, its WOL functionality is configured correctly.
