@@ -26,6 +26,8 @@ Updated with the normal package manager as long as the instructions [here](https
 
 ### Docker Compose
 
+Docker apps should generally be updated automatically with [Watchtower](https://github.com/zbrewer/homelab/wiki/Watchtower) every 24 hours. The following instructions are how to do this manually, if necessary.
+
 Update a Docker compose stack created natively by ensuring that the image specified refers to the updated version (or something like the latest tag) and then running the following commands from the directory with the docker-compose.yml file:
 
 ```
