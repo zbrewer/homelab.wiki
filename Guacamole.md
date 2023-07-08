@@ -63,11 +63,14 @@ If, on the other hand, the Guacamole server and computer to be woken up are on d
 
 Now, with those things done, save all configurations and test Guacamole's WoL in the same way described above.
 
-A little explanation about why this works:
-
-
-real broadcast address for the subnet. This is the largest address in the subnet. For example, if the subnet is `10.0.0.0\16` then the broadcast address is `10.0.255.255` since the parts not masked out are maxed out. Similarly the broadcast address for `192.168.1.0\24` is `192.168.1.255`.
-
-Sending the packet to the broadcast address ensures that it is delivered to all computers on the network. This is important because, once the computer is off/sleeping, it no longer has an L3 network connection (IP) and its entry in the ARP table of the router (this tells the router what MAC address is associated with each IP) will expire and be cleared out. As a result, the router doesn't know where the computer is (the MAC address for that IP) and therefore where to send the packet so we must send it everywhere.
-
-On the other hand, if we are trying to route the WoL packet between networks, we need to send a packet to the specific IP address of the target so that it can be routed. 
+> A little explanation about why this works:
+>
+> At their simplest, WoL packets are L2 broadcast and therefore can't be routed (L3). Guacamole supports sending these packets as L3 traffic so that routers can deal with them and they can (potentially) be forwarded.
+>
+> The broadcast address used above, `255.255.255.255`, is the "limited" broadcast address meaning that it isn't forwarded by routers at all. This is because broadcast addresses are the highest address on the subnet so the limited address would be the highest address on `0.0.0.0/0`. This would mean that it would be broadcast to all IP addresses. Rather than doing that, it instead has the specific meaning to not forward broadcast traffic so that it remains on the current network segment only.
+>
+> In contrast, a "directed" broadcast address specifies the subnet to which traffic should be sent. Once again, this is the largest address in the subnet. For example, if the subnet is `10.0.0.0\16` then the directed broadcast address is `10.0.255.255` since the parts not masked out are maxed out. Similarly the broadcast address for `192.168.1.0\24` is `192.168.1.255`. By default, routers still don't forward this traffic but some may have the option to do so. If they do, the directed broadcast address can be used instead of the machine's specific IP address for the `Broadcast address for WoL packet` field in the instructions above. Note that the firewall will still have to be configured to let this traffic through and it will cause the WoL packet to be sent to every computer on the target's subnet.
+>
+> On the other hand, using the computer's IP address as done above ensures that the packet is routable since it is a normal UDP packet being sent to a normal IP address (as far as the router is concerned). The only wrinkle is that, since the target computer is off/sleeping, it no longer has an L3 network connection (IP) and therefore its entry in the router's ARP table may expire (this  table tells the router what MAC address is associated with each IP). As a result, the router doesn't know where the computer is (the MAC address for that IP) and therefore where to send the packet. This is solvable by giving the target an IP reservation (so it doesn't change) and then setting a static ARP table entry. This prevents it from expiring so the router can direct the packet instead.
+>
+See [this post](https://networkengineering.stackexchange.com/questions/58997/do-routers-forward-broadcast-traffic) about broadcast traffic for more information and [this Reddit post](https://www.reddit.com/r/selfhosted/comments/tmtz7w/dockerized_apache_gaucamole_and_wakeonlan/) for inspiring the strategy here.
