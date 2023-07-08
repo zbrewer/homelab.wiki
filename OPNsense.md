@@ -118,3 +118,15 @@ Got to `Services > Dynamic DNS > Settings` and click on the plus button. Make su
 Finally, create an API Token for specific use by the DDNS server on the Cloudflare website and give it `DNS:edit` permissions for the zone (base URL) of the site you want to update with DDNS. While you're there, create A records for the hostname(s) the DDNS server will try to update (such as `vpn.example.com`). These can point to a dummy IP address or now such as `8.8.8.8` (Google's DNS). Make sure to de-select the `Proxy` option, otherwise the IP address returned by public nameservers will be a Cloudflare IP and not the IP set by DDNS.
 
 Copy the Cloudflare  API token into the `password` field in OPNsense and leave the `username` blank. Save and apply. After a second, the A record(s) should be updated with your public IP.
+
+### Traffic Shaper
+
+OPNsense has the ability to shape traffic, such as limiting the bandwidth available to some clients. This is useful to, for example, restrict speeds on the guest network to ensure that there is plenty of bandwidth available for servers and privileged users. A comprehensive guide is available [here](https://www.zenarmor.com/docs/network-security-tutorials/how-to-set-up-traffic-shaper-in-opnsense) detailing how to set this up; however, below will be a description of how to set up the traffic shaper to limit the guest network to 100Mbps down and 50Mbps up.
+
+First, navigate to the `Firewall > Shaper > Pipes` page in the OPNsense UI. On the `Pipes` tab, create one upload pipe and one download pipe. Specify the bandwidth (and unit) for each, make sure they have a good description (for example, `100Mbps_guest_download`), and make sure they are enabled.
+
+Now, navigate to the `Rules` tab and create a new rule for the download limit. Set the `Interface` to `WAN`, the `Protocol` to `IP`, the `Source` to `any`, the `Src-port` to `any`, and the `Destination` to the guest subnet in CIDR notation (for example, `10.0.0.0/24`). Set the `Dst-port` to `any` and specify the download pipe created in the previous step for the target. Make sure there is a good description and that it is enabled before saving and applying.
+
+An upload pipe can be created in the same way except for the fact that its `Target` will be the upload pipe and its `Source` and `Destination` will be flipped (in other words, the `Source` will be the subnet and the `Destination` will be `any`). Save and apply this pipe as well.
+
+It is important to specify the `WAN` interface for these rules since they will then control the bandwidth between the WAN (internet) and the guest network (subnet) while not limiting any local throughput.
