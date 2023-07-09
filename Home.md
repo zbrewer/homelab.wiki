@@ -23,3 +23,4 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack)
 * [Telegraf](https://github.com/zbrewer/homelab/wiki/Telegraf)
 * [Guacamole](https://github.com/zbrewer/homelab/wiki/Guacamole)
+* [Firefox](https://github.com/zbrewer/homelab/wiki/Firefox)
