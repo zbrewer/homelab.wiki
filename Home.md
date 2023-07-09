@@ -8,7 +8,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [OPNsense](https://github.com/zbrewer/homelab/wiki/OPNsense)
 * [Brocade ICX-7250](https://github.com/zbrewer/homelab/wiki/Brocade-ICX-7250)
 * [UniFi Controller](https://github.com/zbrewer/homelab/wiki/Unifi-Controller)
-* [Pi-hole](https://github.com/zbrewer/homelab/wiki/Pi-hole)
+* [Pi-Hole](https://github.com/zbrewer/homelab/wiki/Pi-hole)
 * [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy)
 * [TrueNAS](https://github.com/zbrewer/homelab/wiki/TrueNAS)
 * [Network UPS Tools](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT))
