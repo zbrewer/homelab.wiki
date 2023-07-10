@@ -48,6 +48,9 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Guacamole](https://github.com/zbrewer/homelab/wiki/Guacamole): Clientless (entirely in the browser) remote desktop gateway. Supports RDP, VNC, and SSH.
 * [Sunshine & Moonlight](https://github.com/zbrewer/homelab/wiki/Sunshine-&-Moonlight): High-performance remote desktop for applications where image quality and latency are more critical. The canonical use-case is for video game streaming but it is useful for other tasks like photo editing as well.
 
+### Wake-on-LAN
+* [UpSnap](https://github.com/zbrewer/homelab/wiki/UpSnap-(WoL)): Web app for sending WoL packets.
+
 ### User Apps
 
 * [Firefox](https://github.com/zbrewer/homelab/wiki/Firefox): Browser in a browser. Useful when needing to access a site from a different computer, to get around internet browsing restrictions (as long as VPNs aren't blocked), etc.
