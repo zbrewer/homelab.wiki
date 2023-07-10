@@ -6,7 +6,7 @@ The Sunshine server/Moonlight client are primarily intended for game streaming f
 
 Compared to RDP/VNC and Guacamole, the latency and image quality is better so it feels much more like sitting directly in front of the computer. This makes it ideal for other tasks such as editing photos with Lightroom remotely. On the other hand, it isn't a clientless experience (like Guacamole) so the client has to be installed and configured. This isn't usually a problem since Moonlight has builds for tons of platforms but it is an extra required step that makes it less ideal for simple management interfaces.
 
-# Installation
+# Installation and Setup
 
 ### Sunshine
 
@@ -17,3 +17,25 @@ For Windows, this requires downloading the installer for the [latest release](ht
 After that, the [setup instructions](https://docs.lizardbyte.dev/projects/sunshine/en/latest/about/usage.html#windows) should be followed to allow Sunshine through the Windows firewall and to enable the service (if it wasn't during install). Note that these commands must be run from an administrator command prompt.
 
 Finally, start Sunshine (can be found in the start menu) and then navigate to https://localhost:47990. Create an admin account and configure from this interface as necessary. Additional applications can be added from the `Applications` menu. For example, Lightroom Classic can be added by specifying `"C:\Program Files\Adobe\Adobe Lightroom Classic\Lightroom"` as the `Command`.
+
+### Moonlight
+
+Moonlight can be installed per the instructions/downloads on their [website](https://moonlight-stream.org/). Specifically, in the `Client Downloads` section. The [Setup Guide](https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide) is also useful for information about setting up Moonlight.
+
+In general, if on the same network, Moonlight should find the running Sunshine server automatically and ask if you want to add it. It will then provide a pin to enter on the `PIN` section of the Sunshine configuration dashboard. Once this is done, the two devices should be paired and the Moonlight client should be able to connect/launch a session.
+
+# Caveats
+
+There are a few "gotchas" that one should be aware of when using this setup:
+
+* There must be a display connected to the GPU in order to use Sunshine/Moonlight. If hosting on a headless machine, a display emulator/dummy plug (such as [this one](https://www.amazon.com/Headless-Display-Emulator-Headless-1920x1080-Generation/dp/B06XT1Z9TF)) can be used to trick the machine into thinking there is a display.
+* The host resolution isn't changed automatically based on the Moonlight streaming configuration. Instead, the host resolution might need to be changed manually after connecting or some other workaround used. A particularly nice sounding one is to use a display dummy plug to set up an extra "monitor" that can be configured as the display to stream (instead of the primary display) from within Sunshine. This is done under `Configuration > Audio/Video > Output Name`.
+* A "local" login must be performed between RDP and Moonlight sessions (although an RDP session can follow Moonlight without completing this step).
+
+# Wake-on-LAN
+
+Moonlight is configured to be able to send WoL packets out of the box. This requires setting up the host computer for Wake-on-LAN but otherwise lets you wake the computer from sleep before connecting (so that it doesn't have to remain on all the time).
+
+This is a super convenient feature and generally works well when on the same network (like when streaming locally). That being said, it apparently sends the WoL packets to the limited broadcast address (255.255.255.255) so most routers will not forward these across VLANs. If the client is on a separate network segment, forwarding may have to be set up (it sends packets on ports 7, 9, and 47998-48000) or a different WoL solution used in conjunction with Moonlight. Source [here](https://github.com/moonlight-stream/moonlight-qt/issues/135#issuecomment-439966839).
+
+See my [Guacamole docs](https://github.com/zbrewer/homelab/wiki/Guacamole#wol-in-guacamole) for more information on WoL.
