@@ -6,48 +6,48 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 
 ### Hypervisors/Container Hosting
 
-* [Proxmox](https://github.com/zbrewer/homelab/wiki/Proxmox)
-* [Docker](https://github.com/zbrewer/homelab/wiki/Docker)
+* [Proxmox](https://github.com/zbrewer/homelab/wiki/Proxmox): Primary bare-metal hypervisor.
+* [Docker](https://github.com/zbrewer/homelab/wiki/Docker): Container hosting.
 
 ### Networking Infrastructure
 
-* [OPNsense](https://github.com/zbrewer/homelab/wiki/OPNsense)
-* [Brocade ICX-7250](https://github.com/zbrewer/homelab/wiki/Brocade-ICX-7250)
-* [UniFi Controller](https://github.com/zbrewer/homelab/wiki/Unifi-Controller)
-* [Pi-Hole](https://github.com/zbrewer/homelab/wiki/Pi-hole)
-* [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy)
+* [OPNsense](https://github.com/zbrewer/homelab/wiki/OPNsense): Primary firewall.
+* [Brocade ICX-7250](https://github.com/zbrewer/homelab/wiki/Brocade-ICX-7250): Primary switch.
+* [UniFi Controller](https://github.com/zbrewer/homelab/wiki/Unifi-Controller): Controller application for WiFi APs.
+* [Pi-Hole](https://github.com/zbrewer/homelab/wiki/Pi-hole): Ad-blocking DNS server.
+* [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy): Reverse proxy. Used to allow secure access to internal resources.
 
 ### VPNs
 
-* [Tailscale](https://github.com/zbrewer/homelab/wiki/Tailscale)
-* [OpenVPN](https://github.com/zbrewer/homelab/wiki/OpenVPN)
-* [Wireguard](https://github.com/zbrewer/homelab/wiki/Wireguard)
+* [Wireguard](https://github.com/zbrewer/homelab/wiki/Wireguard): Highest performance and medium setup complexity. Used as primary VPN on core devices (phone & laptop).
+* [Tailscale](https://github.com/zbrewer/homelab/wiki/Tailscale): Extremely easy to setup and configure which makes it ideal for installation on a wide range of devices. It does require trusting Tailscale to manage network nodes although [Headscale](https://github.com/juanfont/headscale) provides a self-hosted alternative. Slightly slower/less efficient than pure Wireguard due to user-space implementation (v.s. kernel-space) but it's getting better.
+* [OpenVPN](https://github.com/zbrewer/homelab/wiki/OpenVPN): Low performance but widely supported. Used for L2 bridging capability. Most complex setup.
 
 ### Storage
 
-* [TrueNAS](https://github.com/zbrewer/homelab/wiki/TrueNAS)
+* [TrueNAS](https://github.com/zbrewer/homelab/wiki/TrueNAS): Primary storage solution. Provides a nice UI for managing storage features easily (backups, snapshots, ZFS pool scrubs, etc.).
 
 ### Container Management
 
-* [Watchtower](https://github.com/zbrewer/homelab/wiki/Watchtower)
-* [Portainer](https://github.com/zbrewer/homelab/wiki/Portainer)
+* [Watchtower](https://github.com/zbrewer/homelab/wiki/Watchtower): Automatic container updating.
+* [Portainer](https://github.com/zbrewer/homelab/wiki/Portainer): Container management web interface.
 
 ### Monitoring & Alerting
 
-* [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack)
-* [Telegraf](https://github.com/zbrewer/homelab/wiki/Telegraf)
-* [Network UPS Tools](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT))
+* [Grafana/InfluxDB](https://github.com/zbrewer/homelab/wiki/Monitoring-Stack): Monitoring dashboard (Grafana) and backing time-series datastore (InfluxDB).
+* [Telegraf](https://github.com/zbrewer/homelab/wiki/Telegraf): Supports sending a vide array of data to monitoring databases. Extremely useful when there is no built-in support for exporting monitoring data. Primarily used with InfluxDB as data sink.
+* [Network UPS Tools](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)): Monitoring and management of uninterruptible power supplies (UPSs) that don't include their own networking features.
 
 ### Media
 
-* [Plex](https://github.com/zbrewer/homelab/wiki/Plex)
-* [Tautulli](https://github.com/zbrewer/homelab/wiki/Tautulli)
+* [Plex](https://github.com/zbrewer/homelab/wiki/Plex): Media server.
+* [Tautulli](https://github.com/zbrewer/homelab/wiki/Tautulli): Statistics and monitoring for Plex.
 
 ### Remote Desktop
 
-* [Guacamole](https://github.com/zbrewer/homelab/wiki/Guacamole)
-* [Sunshine & Moonlight](https://github.com/zbrewer/homelab/wiki/Sunshine-&-Moonlight)
+* [Guacamole](https://github.com/zbrewer/homelab/wiki/Guacamole): Clientless (entirely in the browser) remote desktop gateway. Supports RDP, VNC, and SSH.
+* [Sunshine & Moonlight](https://github.com/zbrewer/homelab/wiki/Sunshine-&-Moonlight): High-performance remote desktop for applications where image quality and latency are more critical. The canonical use-case is for video game streaming but it is useful for other tasks like photo editing as well.
 
 ### User Apps
 
-* [Firefox](https://github.com/zbrewer/homelab/wiki/Firefox)
+* [Firefox](https://github.com/zbrewer/homelab/wiki/Firefox): Browser in a browser. Useful when needing to access a site from a different computer, to get around internet browsing restrictions (as long as VPNs aren't blocked), etc.
