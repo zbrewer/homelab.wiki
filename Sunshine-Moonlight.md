@@ -24,6 +24,13 @@ Moonlight can be installed per the instructions/downloads on their [website](htt
 
 In general, if on the same network, Moonlight should find the running Sunshine server automatically and ask if you want to add it. It will then provide a pin to enter on the `PIN` section of the Sunshine configuration dashboard. Once this is done, the two devices should be paired and the Moonlight client should be able to connect/launch a session.
 
+### Firewall
+
+In order to allow streaming across networks protected by a firewall, the following ports must be allowed to connect from the clients to the server:
+
+* **TCP**: 47984, 47989, 48010
+* **UDP**: 47998, 47999, 48000, 48002, 48010
+
 # Caveats
 
 There are a few "gotchas" that one should be aware of when using this setup:
