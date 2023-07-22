@@ -14,9 +14,11 @@ Install instructions can be found in the [Sunshine documentation](https://docs.l
 
 For Windows, this requires downloading the installer for the [latest release](https://github.com/LizardByte/Sunshine/releases/latest) and then completing the (normal) install process.
 
-After that, the [setup instructions](https://docs.lizardbyte.dev/projects/sunshine/en/latest/about/usage.html#windows) should be followed to allow Sunshine through the Windows firewall and to enable the service (if it wasn't during install). Note that these commands must be run from an administrator command prompt.
+After that, the [setup instructions](https://docs.lizardbyte.dev/projects/sunshine/en/latest/about/usage.html#windows) should be followed to allow Sunshine through the Windows firewall and to create the service (if it wasn't during install). Note that these commands must be run from an administrator command prompt.
 
 Finally, start Sunshine (can be found in the start menu) and then navigate to https://localhost:47990. Create an admin account and configure from this interface as necessary. Additional applications can be added from the `Applications` menu. For example, Lightroom Classic can be added by specifying `"C:\Program Files\Adobe\Adobe Lightroom Classic\Lightroom"` as the `Command`.
+
+In order to make Sunshine start at boot, open the Task Manager (`CTRL + SHIFT + ESC`) and navigate to the `Services` tab. From there, click on the `Open Services` option and find the `Sunshine Service` entry in the window that opens. Double click it to open its settings and, on the `General` tab, change the `Startup type` to `Automatic`. Apply the changes. Sunshine should now start automatically at the next boot.
 
 ### Moonlight
 
