@@ -41,3 +41,21 @@ These instructions come from the guide [here](https://s55ma.radioamater.si/2021/
 ### InfluxDB Metric Collection
 
 Proxmox includes native support for external metric servers. Specifically, InfluxDB 2 will be used for this purpose. This can be enabled by selecting `Datacenter` in the left-hand column (not the node specifically) and then selecting `Metric Server` in the next column over. From here, select `Add` and `InfluxDB` in the dropdown. The `Name` can be whatever you would like, the `Server` should be the IP address of the InfluxDB server, the `Port` should be the port number InfluxDB is configured with (typically 8086), and the `Protocol` should be `HTTP`. At this point, make sure `Enabled` is selected and fill in the `Organization` and `Bucket` from InfluxDB. Finally, create an API token in InfluxDB with write permissions in the bucket selected and copy that into the `Token` field. This should complete the setup.
+
+# Backups
+
+Both manual and automatic backups can be created for VMs and CTs on Proxmox. These backups include not only the configuration of the guest(s) but also the full state. While snapshots are handy for reverting back to previous guest state in case something breaks in the guest, backups allow guests to be restored easily in the event that the Proxmox host is corrupted. Examples of what could cause this include hardware failures and failed updates.
+
+### Storage
+
+Backups require a storage location where they will be saved. While local storage can be used, that defeats the purpose of backups to some extent and is generally not a viable long-term solution. Instead, a remote file server should be used. There are numerous supported protocols with the easiest being SMB/CIFS and NFS. Shares can be easily setup (including permissions) on a remote NAS and added to Proxmox.
+
+For example, I created a new dataset in TrueNAS, created an ACL group with read+write access to it, created an ACL user in that group for the specific Proxmox instance I wanted to back up (to make revoking credentials easier), and then created a SMB share in Truenas for the dataset using these credentials.
+
+It should be noted that, while SMB or NFS shares are easy to setup and don't require any additional servers besides a NAS, they do involve storing the full state for each backup. This can balloon quickly if you have a decent number of Proxmox guests and would like to keep several backup versions of each. Instead, a [Proxmox Backup Server](https://www.proxmox.com/en/proxmox-backup-server) can be setup. This can still use a NAS as its backing storage but by sitting between Proxmox VE and the backup storage it can deduplicate shared blocks in order to save space. This can make frequent (such as nightly) backups with a decent retention period much more reasonable space wise although it does come with some drawbacks of its own.
+
+The primary downside to the Proxmox Backup Server is the increased complexity and the need for somewhere to run the backup server. While it can be virtualized, this creates a dependency on Proxmox meaning that, in the event of a host failure, a Backup Server will need to be freshly installed somewhere in order to restore other VMs. On the other hand, dedicated hardware can be used but that comes with acquisition and running costs.
+
+Ultimately, any number of storage solutions may be reasonable depending on the specific situation and set of acceptable tradeoffs.
+
+### Setup
