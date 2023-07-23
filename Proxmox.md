@@ -59,3 +59,7 @@ The primary downside to the Proxmox Backup Server is the increased complexity an
 Ultimately, any number of storage solutions may be reasonable depending on the specific situation and set of acceptable tradeoffs.
 
 ### Setup
+
+Once a storage solution has been decided on, it must be added to the Proxmox VE datacenter. Click on `Datacenter` in the far left pane (where nodes and guests are also listed) and then click the `Storage` option. On this page, click the `Add` button to open the dropdown and select the appropriate storage type. Enter the necessary details (IP address, credentials, etc.) and select `VZDump backup file` for `Content`. When done, click `Add` and confirm that it completed successfully.
+
+At this point, the `Backup` page can be selected under `Datacenter`. Click on `Add` to open the configuration menu. From here, select the guests that should be backed up, the `Mode` (`Snapshot` is usually fine although `Stop` may be used for guests that should maintain a higher consistency guarantee), and set a `Schedule`. Also, make sure that `Storage` is set appropriately to the backup storage previously added. Click `Create` to save the backup job. It should now appear on the backup tab and will run on the set schedule although it can be run on demand (a good idea after initial creation) by selecting it and clicking on the `Run now` button.
