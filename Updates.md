@@ -1,5 +1,9 @@
 Below are update instructions for all services hosted in my homelab.
 
+### Default
+
+When not listed here, services are updated through the default package manager (such as apt for Debian and Ubuntu).
+
 ### UniFi Controller
 
 Updated with a script available [here](https://community.ui.com/questions/UniFi-Installation-Scripts-or-UniFi-Easy-Update-Script-or-UniFi-Lets-Encrypt-or-UniFi-Easy-Encrypt-/ccbc7530-dd61-40a7-82ec-22b17f027776). In one line:
