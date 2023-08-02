@@ -17,6 +17,10 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Pi-Hole](https://github.com/zbrewer/homelab/wiki/Pi-hole): Ad-blocking DNS server.
 * [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy): Reverse proxy. Used to allow secure access to internal resources.
 
+### Identity Management
+
+* [Authentik](https://github.com/zbrewer/homelab/wiki/Authentik): Centralized identity management system.
+
 ### VPNs
 
 * [Wireguard](https://github.com/zbrewer/homelab/wiki/Wireguard): Highest performance and medium setup complexity. Used as primary VPN on core devices (phone & laptop).
