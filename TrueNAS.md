@@ -128,3 +128,33 @@ $ rclone --config rclone.conf sync b2-crypt local: --fast-list --progress
 The configuration file can be downloaded for backup by visiting `System Settings > General`, clicking on `Manage Configuration` in the upper right-hand corner, and selecting `Download File`. selecting `Export Password Secret Seed` on the subsequent dialog box will allow the configuration to be used on a new boot device if the current device becomes corrupted. That being said, this configuration now contains secrets and should not be stored publicly.
 
 The configuration can be restored using a similar process. Visit `System Settings > General`, click on `Manage Configuration` in the upper right-hand corner, and select `Upload File`. Choose the file (locally) and click `Upload`.
+
+# Monitoring
+
+TrueNAS can be monitored on a Grafana dashboard by using Telegraf to export metrics. This is needed because the default metrics exporting mechanism, Graphite, is no longer supported natively by InfluxDB. Credit for this setup goes to [this Reddit post](https://www.reddit.com/r/homelab/comments/13rxlux/comment/jr28fuy/).
+
+In order to do this, first create a new dataset and directory that will be used for monitoring config files. For me, the dataset name is `monitoring` and I created a `telegraf` directory inside of it from the shell. My pool name is `tank` so the full path is `/mnt/tank/monitoring/telegraf`.
+
+Inside of this directory, place all of the [truenas telegraf files](https://github.com/zbrewer/homelab/tree/main/configs/telegraf/truenas) and modify telegraf.conf with the correct bucket/organization/IP address/key for the InfluxDB instance that will be used. Also, make the rest of the scripts executable. Run the `setup.sh` script with the command `$ ./setup.sh` in order to create the necessary links and directories.
+
+Next, go to the `Apps` tab in Truenas and click the `Launch Docker Image` button. This Docker image will need to be configured with a number of environment variables and host path mounts in order to publish metrics correctly. These are given below:
+
+Base config:
+
+Environment variables:
+
+| Name              | Value         |
+|-------------------|---------------|
+| HOST_ETC          | /hostfs/etc   |
+| HOST_PROC         | /hostfs/proc  |
+| HOST_SYS          | /hostfs/sys   |
+| HOST_VAR          | /hostfs/var   |
+| HOST_RUN          | /hostfs/run   |
+| HOST_MOUNT_PREFIX | /hostfs       |
+| LD_LIBRARY_PATH   | /mnt/zfs_libs |
+
+Port forwarding:
+
+Storage:
+
+Workload details:
