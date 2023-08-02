@@ -137,9 +137,17 @@ In order to do this, first create a new dataset and directory that will be used 
 
 Inside of this directory, place all of the [truenas telegraf files](https://github.com/zbrewer/homelab/tree/main/configs/telegraf/truenas) and modify telegraf.conf with the correct bucket/organization/IP address/key for the InfluxDB instance that will be used. Also, make the rest of the scripts executable. Run the `setup.sh` script with the command `$ ./setup.sh` in order to create the necessary links and directories.
 
-Next, go to the `Apps` tab in Truenas and click the `Launch Docker Image` button. This Docker image will need to be configured with a number of environment variables and host path mounts in order to publish metrics correctly. These are given below:
+Next, go to the `Apps` tab in Truenas and click the `Launch Docker Image` button. This Docker image will need to be configured with a number of settings in order to publish metrics correctly. These are given below:
 
-Base config:
+Container settings:
+
+| Setting          | Value    |
+|------------------|----------|
+| Application Name | telegraf |
+| Image repository | telegraf |
+| Image Tag        | latest*  |
+
+* The image tag may have to be changed to a specific (older) version if GLIBC version not found errors prevent the container from launching. These can be found in the logs.
 
 Environment variables:
 
@@ -155,6 +163,17 @@ Environment variables:
 
 Port forwarding:
 
+| Container Port | Node Port | Protocol |
+|----------------|-----------|----------|
+| 8094           | 9094      | TCP      |
+
 Storage:
 
 Workload details:
+
+| Setting                               | Value   |
+|---------------------------------------|---------|
+| Privilaged Mode                       | Enabled |
+| Configure Container User and Group ID | Enabled |
+| Run Container As User                 | 0       |
+| Run Container As Group                | 0       |
