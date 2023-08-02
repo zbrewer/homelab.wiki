@@ -147,7 +147,7 @@ Container settings:
 | Image repository | telegraf |
 | Image Tag        | latest*  |
 
-* The image tag may have to be changed to a specific (older) version if GLIBC version not found errors prevent the container from launching. These can be found in the logs.
+\* The image tag may have to be changed to a specific (older) version if GLIBC version not found errors prevent the container from launching. These can be found in the logs.
 
 Environment variables:
 
