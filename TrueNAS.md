@@ -169,6 +169,20 @@ Port forwarding:
 
 Storage:
 
+| Host path                                      | Mount path                  | Notes     |
+|------------------------------------------------|-----------------------------|-----------|
+| /mnt/tank/monitoring/telegraf/telegraf.conf    | /etc/telegraf/telegraf.conf |           |
+| /mnt/tank/monitoring/telegraf/etc              | /hostfs/etc                 |           |
+| /mnt/tank/monitoring/telegraf/proc             | /hostfs/proc                |           |
+| /mnt/tank/monitoring/telegraf/sys              | /hostfs/sys                 |           |
+| /mnt/tank/monitoring/telegraf/run              | /hostfs/run                 |           |
+| /mnt/tank/monitoring/telegraf/entrypoint.sh    | /entrypoint.sh              |           |
+| /mnt/tank/monitoring/telegraf/zfs_libs         | /mnt/zfs_libs               |           |
+| /mnt/tank/monitoring/telegraf/rrdtool_fetch.sh | /hostfs/rrdtool_fetch.sh    |           |
+| /mnt/tank/monitoring/telegraf/rrd              | /hostfs/rrd                 | Read Only |
+
+Also, note that in order to mount the rrd directory, the `Enable Host Path Safety Checks` must be unselected in TrueNAS under `Apps > Settings > Advanced Settings`. This is needed in order for network interface information to be displayed.
+
 Workload details:
 
 | Setting                               | Value   |
@@ -177,3 +191,5 @@ Workload details:
 | Configure Container User and Group ID | Enabled |
 | Run Container As User                 | 0       |
 | Run Container As Group                | 0       |
+
+With the Docker image configured and launched, data should be populated from Truenas into InfluxDB. Now, the [Grafana dashboard config](https://github.com/zbrewer/homelab/blob/main/configs/grafana/truenas.json) can be imported to start displaying the data. Note that the host, pool, and other fields may need to be adjusted in the dashboard for the specific setup being used.
