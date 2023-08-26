@@ -25,6 +25,20 @@ port = auto
 desc = "APC Back-UPS ES 750"
 ```
 
+If using an Eaton UPS (or any other that supports monitoring/control over SNMP), the `snmp-ups` driver should be used. This requires installing the `nut-snmp` package and configuring NUT with the access credentials such as in the below example. The full documentation is available [here](https://manpages.debian.org/testing/nut-snmp/snmp-ups.8.en.html).
+
+```
+[eaton-5px2200rt]
+desc = "Server Room Eaton 5PX2200RT"
+driver = snmp-ups
+port = <UPS network card IP address>
+mibs = auto
+snmp_version = v3
+secLevel = authNoPriv
+secName = readuser
+authPassword = <password>
+```
+
 Next, edit `/etc/nut/upsmon.conf` to contain the following:
 
 ```
@@ -51,10 +65,8 @@ Finally, edit `/etc/nut/upsd.conf` to set the monitoring interface ([see this th
 ```
 LISTEN 127.0.0.1 3493
 LISTEN ::1 3493
-LISTEN <ip_address> 3493
+LISTEN 0.0.0.0 3493
 ```
-
-Where `<ip_address>` is replaced by the Pi's IP address (specifying 0.0.0.0 to listen to all IP addresses may also work and be more portable).
 
 Next, restart the server and type:
 
