@@ -2,6 +2,14 @@ I installed an Eaton 5PX-2200 rack-mount UPS in my homelab to provide power-loss
 
 ## SNMP Setup
 
+Enable SNMP (ideally v3 since it supports authentication and privacy) from the Eaton web UI and set a username and password. Then test SNMP access from another machine with the following command (assuming authNoPriv mode):
+
+```
+$ snmpwalk -v3 -l authNoPriv -u <user> -A <password> <ip_address> 1.3.6.1.4.1.705.1
+```
+
+In this case, `1.3.6.1.4.1.705.1` is the base MIB OID for Eaton UPSs (found in the user guide linked above) and the `snmpwalk` command will output all of the data under that root. More options can be found in the man pages [here](https://linux.die.net/man/1/snmpcmd).
+
 ## NUT
 
 With SNMP set up, I installed Network UPS Tools (NUT) in a Debian LXC (see the [NUT page](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)) for instructions) in order to provide a NUT server. TrueNAS and Proxmox could then be set up as NUT clients (per their individual instructions) in order to perform automated shutdowns after power loss.
