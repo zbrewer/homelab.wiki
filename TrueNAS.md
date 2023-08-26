@@ -29,6 +29,28 @@ These are all configured under the `Data Protection` tab. In addition to the clo
     * Short test at 00:00 on Saturday
     * Long test at 00:00 on day 1 of the month
 
+# ARC Size
+
+By default, the Adaptive Replacement Cache (ARC) that ZFS uses is limited to 50% of the installed RAM. While this helps provide some overhead for containers and the system when running in memory-limited environments, this is too low of a setting for a dedicated NAS with a large amount of RAM (128GB in my case). In order to get around this, navigate to `System Settings > Advanced` in the TrueNAS UI and click on `Add` under the `Init/Shutdown Scripts` header. In the dialog that opens up afterwards, type a meaningful description, set the `Type` to `Command`, set `When` to `Post Init`, the `Timeout` to `10`, make sure it is enabled, and enter the following for the command:
+
+```
+echo 107374182400 > /sys/module/zfs/parameters/zfs_arc_max
+```
+
+Replace the number specified with the max amount of memory (in bytes) that should be usable for ARC (100 GB in this case although up to 90% of the installed memory is likely fine if you aren't running any containers or VMs).
+
+Then, create another script with the same parameters (except for the description) but this time make the command:
+
+```
+echo 8589934592 > /sys/module/zfs/parameters/zfs_arc_sys_free
+```
+
+This tells ZFS to try to always keep 8 GB of RAM free for the system to use.
+
+Restart TrueNAS and confirm that it worked by checking the output of `$ cat /sys/module/zfs/parameters/zfs_arc_max`. This should report the bytes value that was set.
+
+Important caveat: This may not work perfectly with Linux (which TrueNAS Scale is based on) and sounds like it can cause some stability issues. That being said, ensuring that the system has plenty of memory available seems to be a reasonable solution. See [this thread](https://www.truenas.com/community/threads/scale-using-only-50-of-ram-for-zfs-by-default.95247/) for more details and the inspiration for this solution.
+
 # Samba
 
 I use Samba (SMB/CIFS) as the primary method of sharing my datasets across machines. This is because it supports ACLs and is reasonably well integrated/supported on most systems that I use. The official TrueNAS documentation can be found [here](https://www.truenas.com/docs/scale/scaletutorials/shares/smb/addsmbshares/).
