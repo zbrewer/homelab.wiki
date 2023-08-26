@@ -1,6 +1,6 @@
 I installed an Eaton 5PX-2200 rack-mount UPS in my homelab to provide power-loss protection and as a major upgrade over my previous APC consumer unit. This UPS also came with an `Eaton Network Card-MS` module installed that allows me to monitor and manage the UPS over the network without the addition of a Raspberry Pi (as I had done before) running NUT. This network card can be installed/configured per the [manufacturer's user guide](https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/power-management-software-connectivity/eaton-network-card-ms/eaton-network-card-ms-user-guide-manual.pdf) and includes a web UI for monitoring and management. This works great and is accessible via reverse-proxy; however, the network card also supports SNMP for monitoring/management via other systems.
 
-## SNMP Setup
+# SNMP Setup
 
 Enable SNMP (ideally v3 since it supports authentication and privacy) from the Eaton web UI and set a username and password. Then test SNMP access from another machine with the following command (assuming authNoPriv mode):
 
@@ -10,11 +10,11 @@ $ snmpwalk -v3 -l authNoPriv -u <user> -A <password> <ip_address> 1.3.6.1.4.1.70
 
 In this case, `1.3.6.1.4.1.705.1` is the base MIB OID for Eaton UPSs (found in the user guide linked above) and the `snmpwalk` command will output all of the data under that root. More options can be found in the man pages [here](https://linux.die.net/man/1/snmpcmd).
 
-## NUT
+# NUT
 
 With SNMP set up, I installed Network UPS Tools (NUT) in a Debian LXC (see the [NUT page](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)) for instructions) in order to provide a NUT server. TrueNAS and Proxmox could then be set up as NUT clients (per their individual instructions) in order to perform automated shutdowns after power loss.
 
-## InfluxDB/Telegraf
+# InfluxDB/Telegraf
 
 Telegraf can be configured to read UPS data from either NUT or SNMP directly and write it to InfluxDB. I opted to read from SNMP directly since it allowed me to have full control over the metrics I was reading (including fetching some NUT didn't report) although this did require manually specifying the metrics which was a bit more work.
 
