@@ -47,7 +47,7 @@ echo 8589934592 > /sys/module/zfs/parameters/zfs_arc_sys_free
 
 This tells ZFS to try to always keep 8 GB of RAM free for the system to use.
 
-Restart TrueNAS and confirm that it worked by checking the output of `$ cat /sys/module/zfs/parameters/zfs_arc_max`. This should report the bytes value that was set.
+Restart TrueNAS and confirm that it worked by checking the output of `$ cat /sys/module/zfs/parameters/zfs_arc_max` and `$ cat /sys/module/zfs/parameters/zfs_arc_sys_free`. These should report the bytes values that were set.
 
 Important caveat: This may not work perfectly with Linux (which TrueNAS Scale is based on) and sounds like it can cause some stability issues. That being said, ensuring that the system has plenty of memory available seems to be a reasonable solution. See [this thread](https://www.truenas.com/community/threads/scale-using-only-50-of-ram-for-zfs-by-default.95247/) for more details and the inspiration for this solution.
 
