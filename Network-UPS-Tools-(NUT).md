@@ -1,8 +1,10 @@
 Unfortunately, TrueNAS Scale wasn't able to monitor my old [APC Back-UPS ES 750](https://networkupstools.org/ddl/APC/Back-UPS_ES_750.html) directly so I installed [Network UPS Tools](https://networkupstools.org/index.html) (NUT for short) on an old first-gen Raspberry Pi instead by following [this guide](https://www.howtoraspberry.com/2020/11/how-to-monitor-ups-with-raspberry-pi/). This allowed me to monitor the UPS over the network and gracefully shut down TrueNAS if power was lost.
 
+Later, when I upgraded to an Eaton 5PX-2200RT with a Eaton Network Card-MS for monitoring, I still used NUT (this time installed on a Debian CT running in Proxmox) to allow integration with Truenas (and other servers) over the network. Below are general install instructions with a few differences pointed out for each of these setups (direct USB v.s. SNMP over the network).
+
 ### Installation
 
-Install the [Raspberry Pi OS](https://www.raspberrypi.com/software/) using the latest installer from their website. Headless install mode is particularly convenient to set up the installed OS on the SD card with an SSH server, password, and IP address so that you never have to plug a monitor in.
+Install the [Raspberry Pi OS](https://www.raspberrypi.com/software/) using the latest installer from their website. Headless install mode is particularly convenient to set up the installed OS on the SD card with an SSH server, password, and IP address so that you never have to plug a monitor in. Alternatively, install the latest Debian release in a LXC or on the hardware of your choice.
 
 After installing the OS, SSHing in, and ensuring that all of the packages are updated, the UPS can be plugged in via USB. Check that it is detected by taking a look at the output of:
 
@@ -10,7 +12,15 @@ After installing the OS, SSHing in, and ensuring that all of the packages are up
 $ lsusb
 ```
 
-Assuming the UPS is detected, install the NUT packages from the official repositories with the following command:
+Alternatively, configure SNMP in the settings of the UPS's network card (ideally SNMP v3 so that there is some authentication) and test to make sure that it can be reached from the server on which NUT will be installed. This can be done by installing the `snmp` package and then using a command such as the following:
+
+```
+$ snmpwalk -v3 -l authNoPriv -u <user> -A <password> <ip_address> <base_oid>
+```
+
+See the [man pages](https://linux.die.net/man/1/snmpcmd) for more command options.
+
+Assuming the UPS is detected/reachable, install the NUT packages from the official repositories with the following command:
 
 ```
 $ sudo apt-get update && sudo apt-get install nut nut-client nut-server
@@ -25,7 +35,7 @@ port = auto
 desc = "APC Back-UPS ES 750"
 ```
 
-If using an Eaton UPS (or any other that supports monitoring/control over SNMP), the `snmp-ups` driver should be used. This requires installing the `nut-snmp` package and configuring NUT with the access credentials such as in the below example. The full documentation is available [here](https://manpages.debian.org/testing/nut-snmp/snmp-ups.8.en.html).
+If using an Eaton UPS (or any other that supports monitoring/control over SNMP), the `snmp-ups` driver should be used. This requires installing the `nut-snmp` package (in addition to those listed above) and configuring NUT with the access credentials such as in the example below. The full documentation is available [here](https://manpages.debian.org/testing/nut-snmp/snmp-ups.8.en.html).
 
 ```
 [eaton-5px2200rt]
