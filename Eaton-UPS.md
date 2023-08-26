@@ -13,3 +13,9 @@ In this case, `1.3.6.1.4.1.705.1` is the base MIB OID for Eaton UPSs (found in t
 ## NUT
 
 With SNMP set up, I installed Network UPS Tools (NUT) in a Debian LXC (see the [NUT page](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)) for instructions) in order to provide a NUT server. TrueNAS and Proxmox could then be set up as NUT clients (per their individual instructions) in order to perform automated shutdowns after power loss.
+
+## InfluxDB/Telegraf
+
+Telegraf can be configured to read UPS data from either NUT or SNMP directly and write it to InfluxDB. I opted to read from SNMP directly since it allowed me to have full control over the metrics I was reading (including fetching some NUT didn't report) although this did require manually specifying the metrics which was a bit more work.
+
+Telegraf can be set up simply using [this docker-compose file](https://github.com/zbrewer/homelab/tree/main/configs/docker/telegraf) with [this Telegraf config](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/eaton/telegraf.conf) in the same directory. Configure the InfluxDB key and the SNMP password in the `.env` file (along with bucket name, server addresses, etc. in the Telegraf config) and start the container with `docker compose up -d` from the same directory. Data should then be populated in InfluxDB.
