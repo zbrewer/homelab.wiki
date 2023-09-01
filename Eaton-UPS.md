@@ -19,3 +19,5 @@ With SNMP set up, I installed Network UPS Tools (NUT) in a Debian LXC (see the [
 Telegraf can be configured to read UPS data from either NUT or SNMP directly and write it to InfluxDB. I opted to read from SNMP directly since it allowed me to have full control over the metrics I was reading (including fetching some NUT didn't report) although this did require manually specifying the metrics which was a bit more work.
 
 Telegraf can be set up simply using [this docker-compose file](https://github.com/zbrewer/homelab/tree/main/configs/docker/telegraf) with [this Telegraf config](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/eaton/telegraf.conf) in the same directory. Configure the InfluxDB key and the SNMP password in the `.env` file (along with bucket name, server addresses, etc. in the Telegraf config) and start the container with `docker compose up -d` from the same directory. Data should then be populated in InfluxDB.
+
+[This dashboard](https://github.com/zbrewer/homelab/blob/main/configs/grafana/eaton-ups.json) can then be loaded in Grafana to display the data.
