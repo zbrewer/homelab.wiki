@@ -115,3 +115,9 @@ Finally, uncomment the following line in `/etc/nut/upsset.conf`:
 ```
 
 The web interface should now be accessible at `http://<ip_address>/cgi-bin/nut/upsset.cgi` and the monitoring page will be at `http://<ip_address>/cgi-bin/nut/upsstats.cgi`. The username and password required to access them are the same as configured earlier.
+
+# Telegraf/InfluxDB
+
+UPS statistics can be exported to InfluxDB using the native [UPSD plugin](https://github.com/influxdata/telegraf/tree/release-1.24/plugins/inputs/upsd). The documentation specifies the input plugin parameters that should be set but this mostly just amounts to setting the NUT server IP address, port, and login credentials. The Telegraf config file I use can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/nut/telegraf.conf).
+
+Telegraf can then be run on the same machine as NUT (using localhost/127.0.0.1 as the `server`) or via Docker. Installing Telegraf natively can be accomplished as per the [Telegraf docs](https://docs.influxdata.com/telegraf/v1.27/install/). A Docker setup can be completed using the [files here](https://github.com/zbrewer/homelab/tree/main/configs/docker/telegraf). In the Docker case, put the `telegraf.conf`, `docker-compose.yaml`, and `env` (rename to `.env`) files in a directory together. Set the username, password, and InfluxDB token in the `.env` file and start Docker with `docker compose up -d` from the same directory.
