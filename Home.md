@@ -56,6 +56,9 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 ### Wake-on-LAN
 * [UpSnap](https://github.com/zbrewer/homelab/wiki/UpSnap-(WoL)): Web app for sending WoL packets.
 
+### Home Automation
+* [Home Assistant](https://github.com/zbrewer/homelab/wiki/Home-Assitant): Home automation platform.
+
 ### User Apps
 
 * [Firefox](https://github.com/zbrewer/homelab/wiki/Firefox): Browser in a browser. Useful when needing to access a site from a different computer, to get around internet browsing restrictions (as long as VPNs aren't blocked), etc.
