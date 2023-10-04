@@ -73,3 +73,23 @@ Create a new VM as you normally would but on the `System` page set the `Machine`
 After the VM is created, go to the hardware tab and click `Add` > `PCI Device`. Select `Raw Device` on the dialog that opens and check the `All Functions` box. Now click the `Advanced` box and make sure the `ROM-Bar` and `PCI-Express` options are enabled.
 
 With that done, you can boot the VM and make sure that the Ubuntu installer comes up and the system doesn't freeze. If it does, complete a normal Ubuntu Server UEFI installation.
+
+# Installation
+
+For the installation itself, the [guide on the ARM wiki](https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/docker) can be followed. This includes information for configuring the ARM itself. The `lsscsi` command is useful for identifying the physical drive(s) attached during this process.
+
+A Samba share can also be mounted to the Ubuntu OS running Docker/ARM to be used for ripped media. This can be accomplished by creating a new user/password for the Samba share and then adding the following to `/etc/fstab`:
+
+```
+# Mount the media CIFS share for use by Plex
+//10.0.20.10/media /mnt/media cifs rw,credentials=/root/.media_credentials,uid=root,gid=arm,file_mode=0770,dir_mode=0770,x-systemd.after=network-online.target,x-systemd.automount 0 0
+```
+
+The `cifs-utils` package will then need to be installed and the `/mnt/media` directory created. Finally, create a file at `/root/.media_credentials` containing the username and password for the Samba share:
+
+```
+username=<username>
+password=<password>
+```
+
+The share can then be mounted with `mount -a` and, if `ls /mnt/media` shows the expected contents, the Samba share is working as expected and should be re-mounted upon reboot.
