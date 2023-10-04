@@ -35,4 +35,29 @@ For example, if the output of `lspci -nnk` is (for the device we care about):
         Kernel modules: ahci
 ```
 
-We can see that the `device_address` is `0d:00.0` and the `vendor:device id` is `1b21:0612` (which could also be found with `lspci -n -s 0d:00.0`).
+We can see that the `device_address` is `0d:00.0` and the `vendor:device id` is `1b21:0612` (which could also be found with `lspci -n -s 0d:00.0`). In this case, we can also see that the device is using the `ahci` driver.
+
+With this information in hand, create a new file under `/etc/modprobe.d/`, such as `/etc/modprobe.d/vfio.conf` with the following contents:
+
+```
+options vfio-pci ids=<xxxx:yyyy>
+softdep <driver_name> pre: vfio-pci
+```
+
+Replace `<xxxx:yyyy>` with the `vendor:device` ID pair found earlier and <driver_name> with the name of the driver being used (this line can be added multiple times if it ends up defaulting to other drivers before vfio-pci - multiple `vendor:device` IDs can also be separated with commas, if needed). For the example above, this looks like:
+
+```
+options vfio-pci ids=1b21:0612
+softdep ahci pre: vfio-pci
+```
+
+Then, after saving the file, update the initramfs by running `update-initramfs -u -k all` and reboot.
+
+After the system reboots, check that the driver in use is now `vfio-pci`. This can be done with `lspci -nnk` or with `lspci -nnk -s <device_address>` to just see the output for the device we care about (such as `lspci -nnk -s 0d:00.0` for the example above). The output should look something like this:
+
+```
+0d:00.0 SATA controller [0106]: ASMedia Technology Inc. ASM1062 Serial ATA Controller [1b21:0612] (rev 02)
+        Subsystem: ASMedia Technology Inc. ASM1062 Serial ATA Controller [1b21:1062]
+        Kernel driver in use: vfio-pci
+        Kernel modules: ahci
+```
