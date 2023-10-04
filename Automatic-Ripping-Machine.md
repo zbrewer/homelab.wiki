@@ -93,3 +93,9 @@ password=<password>
 ```
 
 The share can then be mounted with `mount -a` and, if `ls /mnt/media` shows the expected contents, the Samba share is working as expected and should be re-mounted upon reboot.
+
+# Configuration
+
+### Disable Transcoding
+
+Set the option to `True` at `Arm Settings > Ripper Settings > SKIP_TRANSCODE`. This is useful if you generally don't wish to transcode automatically (such as if your hardware doesn't support it well).
