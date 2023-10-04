@@ -61,3 +61,15 @@ After the system reboots, check that the driver in use is now `vfio-pci`. This c
         Kernel driver in use: vfio-pci
         Kernel modules: ahci
 ```
+
+### VM Setup
+
+Finally, with the device prepared, the VM can be set up.
+
+**IMPORTANT NOTE:** Make sure that the `Start at boot` is not enabled and that you have physical access to the system. If the device doesn't reset properly or something else goes wrong then the host OS (Proxmox) may freeze up, requiring a hard reset. If `Start at boot` is accidentally enabled and causes the machine to immediately lock up upon a reboot, disable `VT-d` in the BIOS and then reboot - this will prevent the VM from starting.
+
+Create a new VM as you normally would but on the `System` page set the `Machine` to `q35` and set the `BIOS` to `OVMF (UEFI)`. Let it add and EFI Disk and specify the location for your `EFI Storage`. The ISO image for Ubuntu Server can also be specified (optionally) as the boot media during the creation process. Make sure the `Start after creation` box is not checked.
+
+After the VM is created, go to the hardware tab and click `Add` > `PCI Device`. Select `Raw Device` on the dialog that opens and check the `All Functions` box. Now click the `Advanced` box and make sure the `ROM-Bar` and `PCI-Express` options are enabled.
+
+With that done, you can boot the VM and make sure that the Ubuntu installer comes up and the system doesn't freeze. If it does, complete a normal Ubuntu Server UEFI installation.
