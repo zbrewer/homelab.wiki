@@ -61,4 +61,7 @@ Some (typically IoT) devices have hard-coded DNS servers. In order to force thes
 
 Under `Firewall > NAT > Port Forward`, add an entry with the interface set to the IoT VLAN interface (or the interface to which you would like the rule to apply), the protocol set to `TCP/UDP`, the source address/ports set to `*`, the destination set to `IoT net` (or appropriate), the destination port set to `53`, `Destination/Invert` enabled, the redirect target IP set to that of the Pi-hole, and the redirect target port set to `DNS` (53). Save the rule and apply. This will also automatically create the necessary firewall rule.
 
+# Monitoring
+
+Monitoring PiHole with InfluxDB and Grafana can be accomplished with the [avojak/pihole-influxdb-monitor](https://github.com/avojak/pihole-influxdb-monitor) GitHub project. This is a simple Docker container that reads statistics from PiHole(s) and published them to InfluxDB. It also includes a Grafana Dashboard configuration. Instructions are given in the README of that project but I'm running this as its own Docker Compose stack configured directly in Portainer for simplicity.
 
