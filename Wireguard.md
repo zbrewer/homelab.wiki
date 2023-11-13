@@ -53,7 +53,7 @@ The server status can be shown with `$ sudo systemctl status wg-quick@wg0` and t
 
 # Firewall Setup
 
-The firewall must also be configured to forward traffic from the chosen Wireguard port (UDP) on the WAN interface to the Wireguard server. Without this, Wireguard connections can't be established remotely.
+The firewall must also be configured to forward traffic from the chosen Wireguard port (UDP) on the WAN interface to the Wireguard server. Without this, Wireguard connections can't be established remotely. See the [Wireguard Documentation](https://docs.opnsense.org/manual/nat.html#port-forwarding) for instructions on how to do this. Importantly, [Reflection NAT](https://docs.opnsense.org/manual/how-tos/nat_reflection.html) will also need to be setup in order to enable local clients to connect to the Wireguard server. This can be done by specifying additional local interfaces in addition to the "WAN" interface for port forwarding.
 
 # Client Configuration
 
