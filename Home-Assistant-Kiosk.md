@@ -22,7 +22,7 @@ In order to make a better kiosk, the following settings should be changed for Gn
 * Install the [no-overview](https://extensions.gnome.org/extension/4099/no-overview/) Gnome extension in order to ensure that the computer doesn't start in overview mode
 * Enable automatic login under the `Users` setting page for the desired user
 
-#### Home Assistant Dashboard Launching
+### Home Assistant Dashboard Launching
 
 I connected the Surface Pro to my IoT WiFi network so that it can access Home Assistant directly but not other sensitive resources. I then created a new `dashboard` user in Home Assistant and made sure it wasn't set as an admin. I used this user to login to Home Assistant in Firefox on the Surface Pro with the `Keep me signed in` option enabled.
 
