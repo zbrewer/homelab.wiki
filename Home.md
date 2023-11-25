@@ -60,6 +60,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 ### Home Automation
 * [Home Assistant](https://github.com/zbrewer/homelab/wiki/Home-Assitant): Home automation platform.
 * [Home Assistant Kiosk](https://github.com/zbrewer/homelab/wiki/Home-Assistant-Kiosk): Setting up a Surface Pro 3 as a Home Assistant control kiosk.
+* [Xcel Energy Monitoring](https://github.com/zbrewer/homelab/wiki/Xcel-Smart-Meter): Monitor electrical usage from my smart meter.
 
 ### User Apps
 
