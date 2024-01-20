@@ -48,6 +48,8 @@ Email notifications can be set up through the web UI using a Gmail account. Go t
 
 Once the SMTP settings are saved, use the `Test` button at the top to send a test email and make sure that the settings are working correctly. Assuming they are, modify the `default-matcher` under the `Notification Matchers` heading on the same `Notifications` page. Update the `Comment`, if desired, and select the new SMTP notification target under the `Targets to notify` tab. This will cause all notifications to be sent via the SMTP notification target that was just set up. Alternatively, a new notification matcher can be created to route a subset of notifications.
 
+See [the Proxmox documentation](https://pve.proxmox.com/pve-docs/chapter-notifications.html#notification_targets_smtp) for more details.
+
 # Backups
 
 Both manual and automatic backups can be created for VMs and CTs on Proxmox. These backups include not only the configuration of the guest(s) but also the full state. While snapshots are handy for reverting back to previous guest state in case something breaks in the guest, backups allow guests to be restored easily in the event that the Proxmox host is corrupted. Examples of what could cause this include hardware failures and failed updates.
