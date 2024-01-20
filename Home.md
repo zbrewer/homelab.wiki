@@ -14,6 +14,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [OPNsense](https://github.com/zbrewer/homelab/wiki/OPNsense): Primary firewall.
 * [Brocade ICX-7250](https://github.com/zbrewer/homelab/wiki/Brocade-ICX-7250): Primary switch.
 * [UniFi Controller](https://github.com/zbrewer/homelab/wiki/Unifi-Controller): Controller application for WiFi APs.
+* [Omada Controller](https://github.com/zbrewer/homelab/wiki/Omada-Software-Controller): Controller application for WiFi APs.
 * [Pi-Hole](https://github.com/zbrewer/homelab/wiki/Pi%E2%80%90Hole): Ad-blocking DNS server.
 * [Caddy](https://github.com/zbrewer/homelab/wiki/Caddy): Reverse proxy. Used to allow secure access to internal resources.
 
