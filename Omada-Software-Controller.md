@@ -10,4 +10,4 @@ The [instructions on TP Link's website](https://www.tp-link.com/us/support/faq/3
 
 After installing the controller and setting up the firewall/reverse proxy as usual in order to access it, follow the prompts in the web interface to perform basic setup. Then, go to `Preferences` from the `Global View` (under the overflow menu in the top right) and open the `Server Settings` page. Enable the SMTP server and set `smtp.gmail.com` in the `SMTP` field. `SSL` and `Authentication` should also be enabled with `465` for the `Port`.
 
-The `Username` and `Sender Address` should both be the email address of the Gmail account used to send the email and the `Password` can be an app password generated through the Gmail account specifically for the Omada controller (without spaces). Send a test email and save once this works.
+The `Username` and `Sender Address` should both be the email address of the Gmail account used to send the email and the `Password` can be an [app password](https://support.google.com/accounts/answer/185833?hl=en) generated through the Gmail account specifically for the Omada controller (without spaces). Send a test email and save once this works.
