@@ -1,0 +1,1 @@
+I'm running [Mesh-Mini](https://github.com/BrytonSalisbury/mesh-mini) in a Docker container as a replacement for MeshCommander in order to remotely manage devices with Intel vPro.
