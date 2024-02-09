@@ -43,6 +43,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Telegraf](https://github.com/zbrewer/homelab/wiki/Telegraf): Supports sending a vide array of data to monitoring databases. Extremely useful when there is no built-in support for exporting monitoring data. Primarily used with InfluxDB as data sink.
 * [Network UPS Tools](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)): Monitoring and management of uninterruptible power supplies (UPSs) that don't include their own networking features.
 * [Eaton UPS](https://github.com/zbrewer/homelab/wiki/Eaton-UPS): Specific monitoring/alerting configs relating to my Eaton UPS and its SNMP interface.
+* [Mesh-Mini](https://github.com/zbrewer/homelab/wiki/Mesh%E2%80%90Mini-(MeshCommander)): Intel vPro management.
 
 ### Media
 
