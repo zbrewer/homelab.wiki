@@ -67,3 +67,26 @@ On the `Memory` page, disable `Ballooning Device` (under the advanced settings).
 On the `Network` page, set the model to `Intel E1000` in addition to specifying the appropriate bridge and VLAN, if necessary.
 
 Finally, confirm your settings and create the VM but don't start it yet.
+
+We will next navigate to the `Hardware` tab of the VM and click `Add > PCI Device`. From here, we will select the GPU under `Raw Device` on the resulting pop-up screen and check `ROM-Bar` and `PCI-Express` under the advanced settings. Repeat this process for the GPU's audio controller as well.
+
+Finally, open the console for the host and execute the following commands:
+
+```
+$ dmidecode -t 0
+$ dmidecode -t 1
+```
+
+Copy the output to some scratch space (such as Notepad) as we will need it momentarily.
+
+Go back to the VM in Proxmox and open its `Options` page. Edit the `SMBIOS settings (type1) on this page and enter as much information as possible from the above commands (such as the UUID and manufacturer).
+
+Next, go back to the host's console and, using the editor of your choice, open the VM config at `/etc/pve/qemu-server/<vm-id>.conf`. Add the following line to the top of the file, being sure to replace the information in `<>` with the information from the commands above. The `vendor` and `date` should be wrapped in quotes (`"`) as should the `version` if it contains any spaces.
+
+```
+args: -cpu host,-hypervisor,kvm=off, -smbios type=0,vendor=<vendor>,version=<version>,date=<date>
+```
+
+In this file, the line that reads `cpu:host` should be changed to `cpu:host,hidden=1` as well.
+
+Save the file - the VM is now ready to be started.
