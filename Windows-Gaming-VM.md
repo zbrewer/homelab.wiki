@@ -36,4 +36,34 @@ With the drivers blacklisted, update the initramfs by running `update-initramfs 
 
 After the system reboots, check that the driver in use is now missing (if all drivers were blacklisted) or that it is `vfio-pci`. This can be done with `lspci -nnk` or with `lspci -nnk -s <device_address>` to just see the output for the device we care about.
 
-### VM Setup
+# VM Setup
+
+With the above steps completed to prepare the GPU for passthrough, the VM can be configured and the Guest OS installed.
+
+### VM Creation
+
+A VM can be created in Proxmox using the normal process with the following specific details:
+
+Before starting, upload a Windows 11 ISO to Proxmox.
+
+On the `OS` screen, select the Windows 11 ISO that was uploaded and select `Microsoft Windows` as the guest OS type (and the correct version). _Do not_ add any VirtIO drivers.
+
+On the `System` page, use the following settings:
+
+* Graphics card: Default
+* Machine: q35
+* BIOS: OVMF (UEFI)
+* Add EFI Disk: yes
+* SCSI Controller: LSI 53C895A
+* Qemu Agent: no
+* Add TPM: yes
+
+On the `Disks` page, make sure to set the `Bus/Device` type to `SATA` and the `Cache` to `Write back`. It is also important to note that the gaming VM will either need a sizeable disk or external storage in order to store games. I kept the install simple and created a new LVM Volume Group in Proxmox on a NVMe SSD installed in the host specifically for this purpose. I then used this for the boot disk and gave it most of the NVMe drive's capacity. Other options include mounting an iSCSI network drive in the guest for game storage, passing disks through directly, and more.
+
+On the `CPU` page, assign the appropriate number of cores and set the CPU type to `host`.
+
+On the `Memory` page, disable `Ballooning Device` (under the advanced settings).
+
+On the `Network` page, set the model to `Intel E1000` in addition to specifying the appropriate bridge and VLAN, if necessary.
+
+Finally, confirm your settings and create the VM but don't start it yet.
