@@ -90,3 +90,35 @@ args: -cpu host,-hypervisor,kvm=off, -smbios type=0,vendor=<vendor>,version=<ver
 In this file, the line that reads `cpu:host` should be changed to `cpu:host,hidden=1` as well.
 
 Save the file - the VM is now ready to be started.
+
+### Windows Setup
+
+After starting the VM, use the `Console` in Proxmox and follow the installer as you normally would. The one caveat here is that [special instructions](https://www.tomshardware.com/how-to/install-windows-11-without-microsoft-account) may be needed if you'd like to complete the installation without a Microsoft account (using only a local account).
+
+With the Windows installation completed, log-in to the system and install the latest drivers for the GPU you passed through. Afterwards, the device manager can be opened to be sure the GPU is being detected properly and that it is working as expected.
+
+From here, we will configure the software necessary for remote access. I should note that the instructions that follow are for setting up a headless system using a virtual display adapter; however, a dummy display dongle plugged into the GPU can also be used in lieu of these steps. This will also cause the system to think that a display is attached and provide video output. That being said...
+
+Download and install `VB-Audio Virtual Audio Cable` (acts as a virtual audio device) and TightVNC server (used for remote access during setup). Make sure to install TightVNC as a service so that it works as the login screen.
+
+Now, download [Parsec](https://parsec.app/) (which will be used for remote access, in addition to Sunshine/Moonlight) and the USBMMIDD Virtual Display adapter.
+
+Reboot the VM and connect via VNC.
+
+Unzip the USBMMIDD zip archive and place the usbmmidd directory at `c:\usbmmidd`. Within this folder, run `usbmmidd.bat` as an administrator. This should create a new virtual display.
+
+In this same directory, create a `start.bat` file (make sure that the extension is `.bat` as Windows by default hides file extensions so you may end up with `start.bat.txt`). Edit it with Notepad and add the following line:
+
+```
+c:\usbmmidd\deviceinstaller64 enableidd 1
+```
+
+Next, open the group policy editor (gpedit.msc) and go to `Computer Configuration > Windows Settings > Scripts > Startup` and add the `start.bat` file that was just created. This will cause the script to run at boot and to recreate the virtual display.
+
+With that done, open Windows display settings and change the resolution of the new adapter to 1080p. The original display should not allow resizing (shouldn't support other resolutions). Note which display is the new virtual adapter (usually display 2) and, under `Multiple Displays`, select `Show only on 2` (where 2 is the display number you identified). This should get rid of the extra display and you should be left with only a 1080p display. Note that this will also prevent the VM from displaying output in the `Console` in Proxmox (the console was the other virtual display).
+
+With the display configured, install and login to Parsec (make sure it is installed as `shared` so that the login screen can be accessed). Under `Settings > Host`, set the resolution to 1080p and the bandwidth limit to something more reasonable (such as 25Mb for LAN connections).
+
+Next, shut down the Windows VM and, in Proxmox, under the `Hardware` tab, edit the CD drive to `Do not use any media` in order to remove the install disk. In addition, set the `Display` to `none` on this same page. This will prevent the extra display adapter from showing up in Windows.
+
+Finally, start the VM and connect via Parsec. Install Sunshine/Moonlight if desired, following [their specific instructions](https://github.com/zbrewer/homelab/wiki/Sunshine-&-Moonlight), in order to provide another remote access option. At this point, games can be installed and it should be possible to use the gaming VM.
