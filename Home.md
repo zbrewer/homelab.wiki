@@ -50,6 +50,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Plex](https://github.com/zbrewer/homelab/wiki/Plex): Media server.
 * [Tautulli](https://github.com/zbrewer/homelab/wiki/Tautulli): Statistics and monitoring for Plex.
 * [Automatic Ripping Machine](https://github.com/zbrewer/homelab/wiki/Automatic-Ripping-Machine): Rip movies, music, etc. from optical media automatically.
+* [Tablo on Plex](https://github.com/zbrewer/homelab/wiki/Tablo-on-Plex): View live, OTA, TV on Plex from a Tablo tuner.
 
 ### Remote Desktop
 
