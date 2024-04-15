@@ -44,6 +44,10 @@ Once the server is set up, make sure the correct port is allowed through your fi
 
 Next, create a new connection in Guacamole specifying the host (IP address), port, username (the Linux user under which you set up the VNC server and expect to log in), and the password set up during the vncserver setup process. Note that this is not the Linux user's password. At this point, you should be able to save the settings and connect successfully.
 
+### SSH
+
+SSH connection setup in Guacamole is fairly straightforward with one important caveat around using public/private key pairs. Guacamole only supports RSA keys and the OpenSSH format. Keys can be generated on Linux in this format using the `ssh-keygen -t rsa -b 4096 -m PEM` command. Alternatively, on Windows, PuTTYgen can be used to generate a public/private key pair. The public key can be copied directly from the tool for use on the SSH server; however, the private key for Guacamole will need to be exported by going to `Conversions > Export OpenSSH Key` and selecting a save location. This key can then be opened in a text editor and copied (in its entirety) into the key field in Guacamole. Ensure that the username for the SSH user is set as well and the key password (under the field in which the key was entered). The other password is for use with password authentication.
+
 # Wake-on-LAN (WoL)
 
 Guacamole can send wake-on-lan magic packets to wake up sleeping computers before trying to connect. This allows you to use power-saving features but still connect remotely at any time.
