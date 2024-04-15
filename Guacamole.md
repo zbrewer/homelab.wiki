@@ -32,6 +32,18 @@ There are several important caveats to make note of. First, the "Home" edition o
 
 Finally, if using a Microsoft Account and the password isn't being accepted, make sure that it has been used to log in to the computer since the last time it was changed online. This can be done by just unlocking the computer with the password (as opposed to the PIN) from the lock screen. This will cause it to be cached locally and accepted for RDP connections.
 
+### VNC (Linux)
+
+First, the Linux machine must be setup as a VNC server by following a guide [such as this one](https://www.digitalocean.com/community/tutorials/how-to-install-and-configure-vnc-on-ubuntu-22-04). There are plenty of guides on the internet so I won't reiterate the steps here but I will mention a couple key points
+
+1. Don't use the `-localhost` flag with the vncserver expecting to be able to connect over an SSH tunnel - this isn't supported by Guacamole.
+2. Ensure that the vncserver is started as a systemd service, otherwise you will need to connect some other way (such as SSH) first in order to start the server.
+3. In Ubuntu specifically, Firefox is installed as a snap by default which doesn't work right without a Display Manager and some other pieces. To get around this (assuming something like xfce is being used for VNC), you can either [follow a guide](https://www.omgubuntu.co.uk/2022/04/how-to-install-firefox-deb-apt-ubuntu-22-04) to install the Firefox DEB package or use a different browser.
+
+Once the server is set up, make sure the correct port is allowed through your firewall, if applicable. This will typically be `5900` for the local session (the one displayed on the physical/virtual display), `5901` for the first virtual session, `5902` for the second virtual session, etc. This should have been determined while setting up the server.
+
+Next, create a new connection in Guacamole specifying the host (IP address), port, username (the Linux user under which you set up the VNC server and expect to log in), and the password set up during the vncserver setup process. Note that this is not the Linux user's password. At this point, you should be able to save the settings and connect successfully.
+
 # Wake-on-LAN (WoL)
 
 Guacamole can send wake-on-lan magic packets to wake up sleeping computers before trying to connect. This allows you to use power-saving features but still connect remotely at any time.
