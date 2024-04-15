@@ -145,6 +145,24 @@ In this example, `/mnt/tank/` is the location the data will be restored to, and 
 $ rclone --config rclone.conf sync b2-crypt local: --fast-list --progress
 ```
 
+# Offline Backup
+
+In addition to the automated cloud sync backup(s) mentioned above, a local removable hard drive can also be used to create an "offline" backup. This is done using a removable drive that can be plugged in, and manually backed up to, on a somewhat infrequent schedule (such as once every 6 months). This is beneficial since it doesn't require downloading from a cloud provider in order to restore data and since it is less susceptible to malware and ransomware attacks (due to the fact that it is physically disconnected most of the time). This also allows the offline backup to be stored offsite (although nearby is still more convenient) such as in a bank safe deposit vault.
+
+The easiest way to set this up is to use TrueNAS [local replication tasks](https://www.truenas.com/docs/scale/scaletutorials/dataprotection/replication/localreplicationscale/). This allows you to take advantage of ZFS features (snapshots, scrubs, etc.) and also enables incremental backups (so that only new data is copied each time). On top of that, it doesn't require any additional software and doesn't involve another computer or the network.
+
+### Setup
+
+In order to set this up, first plug in an unused HDD to the TrueNAS system. I'm using a portable USB drive and it was recognized immediately. To check that it was, go to the `Storage` tab and you should see it listed as unassigned. On this same page, you will now need to set up a new pool containing the drive using the `New Pool` option. In the pool creation wizard, give it a name, enable encryption (since physical control of the drive will be reduced when stored offsite), set it up as a single disk stripe (the only option with one disk, although TrueNAS will give you a warning about the fact that this doesn't have any redundancy), and skip all of the special VDEV sections. Once done, the new pool should show up under the `Storage` tab dashboard with the capacity of your portable disk. An important note here, TrueNAS will likely prompt you to download the encryption key. **Make sure that you do this and back it up**. Without the key, you will not be able to access the data on the offline backup in the event that the primary pool is lost.
+
+After the new pool has been created (and the encryption key backed up), go to the `Datasets` tab and create new datasets on the new pool that mirror (have the same name as) the datasets on your primary pool(s) that you want to back up. these should inherit options from the root dataset of the new pool, including encryption.
+
+Next, go to the `Data Protection` tab and click `Add` under `Replication Tasks`. Select `On this System` for the source and destination locations, set the source to a dataset you want to back up on your main pool, and set the destination to the corresponding dataset on the backup pool. Check the `Recursive` box on the source side and the `Encryption` and `Inherit Encryption` boxes on the destination side. This will ensure that all datasets under the one you selected will be backed up and that the destination will inherit its parent's encryption settings.
+
+Give the task a name (or accept the default) and click `Next`. On this page, select `Run Once` (since we will be manually running the task when the drive is plugged in), uncheck the option to make the destination dataset readonly, and set the destination snapshot lifetime (setting this to `Never Delete` is a reasonable option since they can always be cleaned up manually).
+
+Finally, click `Save` which will save the task and begin running it. Repeat this process for any other datasets you wish to back up and wait for them all to complete.
+
 # Configuration Backup/Restore
 
 The configuration file can be downloaded for backup by visiting `System Settings > General`, clicking on `Manage Configuration` in the upper right-hand corner, and selecting `Download File`. selecting `Export Password Secret Seed` on the subsequent dialog box will allow the configuration to be used on a new boot device if the current device becomes corrupted. That being said, this configuration now contains secrets and should not be stored publicly.
