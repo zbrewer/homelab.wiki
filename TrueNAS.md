@@ -163,6 +163,14 @@ Give the task a name (or accept the default) and click `Next`. On this page, sel
 
 Finally, click `Save` which will save the task and begin running it. Repeat this process for any other datasets you wish to back up and wait for them all to complete.
 
+### Drive Disconnect
+
+In order to disconnect the drive after performing a backup (replication tasks), go to the `Storage` page in TrueNAS and click on the `Export/Disconnect` button next to the offline backup pool. On the next dialog, **uncheck** the `Destroy all data on this pool?` and the `Delete saved configurations from TrueNAS?` options. Confirm that you'd like to export/disconnect and click the `Export/Disconnect` button. At this point, the drive can be physically unplugged.
+
+### Drive Re-Connect
+
+After plugging the drive back in, go to the `Storage` tab in TrueNAS where you should see an indication that a new disk was detected (`Unassigned Disks` message). Click on `Import Pool` in the upper-right and select your offline backup pool from the dropdown. Click `Import`. Once this is done, replication tasks can be re-run (along with other maintenance items, such as scrubs) before disconnecting the drive again (the drive may first need to be unlocked using passphrase or keyfile from the `Datasets` page).
+
 # Configuration Backup/Restore
 
 The configuration file can be downloaded for backup by visiting `System Settings > General`, clicking on `Manage Configuration` in the upper right-hand corner, and selecting `Download File`. selecting `Export Password Secret Seed` on the subsequent dialog box will allow the configuration to be used on a new boot device if the current device becomes corrupted. That being said, this configuration now contains secrets and should not be stored publicly.
