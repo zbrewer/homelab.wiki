@@ -77,4 +77,4 @@ Playbooks can then specify `become = yes` in order for hosts to sudo as necessar
 
 ### Testing
 
-In order to see if your config is working and all hosts can be reached, use the `ansible all -m ping` command from your `~/ansible` directory. This will try to connect to each host and should print a success message for each. If it does, they are all reachable and you are ready to move on.
+In order to see if your config is working and all hosts can be reached, use the `ansible all -m ping` (`ansible all --extra-vars '@<vault_path>.yml' -m ping` when using a vault) command from your `~/ansible` directory. This will try to connect to each host and should print a success message for each. If it does, they are all reachable and you are ready to move on.
