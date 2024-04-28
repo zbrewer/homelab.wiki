@@ -31,6 +31,8 @@ These are all configured under the `Data Protection` tab. In addition to the clo
 
 ### ARC Size
 
+**This is no longer necessary as of TrueNAS Scale 24 Dragonfish**
+
 By default, the Adaptive Replacement Cache (ARC) that ZFS uses is limited to 50% of the installed RAM. While this helps provide some overhead for containers and the system when running in memory-limited environments, this is too low of a setting for a dedicated NAS with a large amount of RAM (128GB in my case). In order to get around this, navigate to `System Settings > Advanced` in the TrueNAS UI and click on `Add` under the `Init/Shutdown Scripts` header. In the dialog that opens up afterwards, type a meaningful description, set the `Type` to `Command`, set `When` to `Post Init`, the `Timeout` to `10`, make sure it is enabled, and enter the following for the command:
 
 ```
