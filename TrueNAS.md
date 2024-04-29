@@ -183,7 +183,7 @@ The configuration can be restored using a similar process. Visit `System Setting
 
 TrueNAS can be monitored on a Grafana dashboard by using Telegraf as an intermediary to convert the Graphite metrics format exported by Truenas into a format that can be consumed by InfluxDB (and therefore used by Grafana).
 
-In order to do this, ensure that there is a Telegraf container configured in Docker as part of the [Telegraf Stack](https://github.com/zbrewer/homelab/blob/main/configs/docker/telegraf/docker-compose.yaml). Be sure to create a token for this use case in InfluxDB and to set it in the [.env file](https://github.com/zbrewer/homelab/blob/main/configs/docker/telegraf/.env) used by the Telegraf stack. Also be sure to put the [Truenas Telegraf config](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/truenas/telegraf.conf) in the same directory (specifying the bucket, organization, etc. as necessary) and to reference it from the docker-compose.yaml file. This is what defines the Telegraf container that will receive data in the Graphite format and publish it to InfluxDB. Finally, make sure that the firewall is configured to allow Truenas to access the Docker host where the Telegraf container is running on the TCP port exposed for the container in the docker-compose.yaml file. You will also need to make sure that the firewall allows the Telegraf container to access InfluxDB on the necessary port.
+In order to do this, ensure that there is a Telegraf container configured in Docker as part of the [Telegraf Stack](https://github.com/zbrewer/homelab/blob/main/configs/docker/telegraf/docker-compose.yaml). Be sure to create a token for this use case in InfluxDB and to set it in the [.env file](https://github.com/zbrewer/homelab/blob/main/configs/docker/telegraf/.env) used by the Telegraf stack. Also be sure to put the [Truenas Graphite converter Telegraf config](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/truenas-graphite-converter/telegraf.conf) in the same directory (specifying the bucket, organization, etc. as necessary) and to reference it from the docker-compose.yaml file. This is what defines the Telegraf container that will receive data in the Graphite format and publish it to InfluxDB. Finally, make sure that the firewall is configured to allow Truenas to access the Docker host where the Telegraf container is running on the TCP port exposed for the container in the docker-compose.yaml file. You will also need to make sure that the firewall allows the Telegraf container to access InfluxDB on the necessary port.
 
 With this configured, go into TrueNAS under the `Reporting` tab and select `Exporters` in the upper right. Click `Add` on the next page and, in the resulting dialog box, enter the name of the exporter (anything works here - this is just so that you can identify it), select `GRAPHITE` as the type, enter the IP of the Docker host for the `Destination Ip`, enter the port of the Telegraf container for the `Destination Port`, and enter anything you'd like as the `Namespace`. Save and ensure that the exporter is enabled. At this point, you should start seeing data populated in InfluxDB.
 
@@ -193,7 +193,7 @@ While the above technique exports most necessary metrics, those exported by the 
 
 In order to do this, first create a new dataset and directory that will be used for monitoring config files. For me, the dataset name is `monitoring` and I created a `telegraf` directory inside of it from the shell. My pool name is `tank` so the full path is `/mnt/tank/monitoring/telegraf`.
 
-Inside of this directory, place all of the [truenas telegraf files](https://github.com/zbrewer/homelab/tree/main/configs/telegraf/truenas) and modify telegraf.conf with the correct bucket/organization/IP address/key for the InfluxDB instance that will be used. Also, make the rest of the scripts executable. Run the `setup.sh` script with the command `$ ./setup.sh` in order to create the necessary links and directories.
+Inside of this directory, place all of the [truenas telegraf files](https://github.com/zbrewer/homelab/tree/main/configs/telegraf/truenas-telegraf) and modify telegraf.conf with the correct bucket/organization/IP address/key for the InfluxDB instance that will be used. Also, make the rest of the scripts executable. Run the `setup.sh` script with the command `$ ./setup.sh` in order to create the necessary links and directories.
 
 Next, go to the `Apps` tab in Truenas and click the `Launch Docker Image` button. This Docker image will need to be configured with a number of settings in order to publish metrics correctly. These are given below:
 
@@ -245,6 +245,8 @@ Workload details:
 | Configure Container User and Group ID | Enabled |
 | Run Container As User                 | 0       |
 | Run Container As Group                | 0       |
+
+Ensure that the firewall is configured so that the container running in TrueNAS can access the InfluxDB server on the TCP port it uses (`8086` in my case). Start the container and check the logs for errors. You should start seeing data populated in InfluxDB.
 
 ### Dashboard
 
