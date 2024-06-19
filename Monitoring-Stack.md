@@ -21,3 +21,63 @@ Select `Flux` as the query language and `http://influxdb:8086` as the URL, assum
 ### Influx
 
 Select `InfluxQL` as the query language and `http://influxdb:8086` as the URL, assuming the config here was used to set up InfluxDB and they are running on the same server. Add a custom HTTP header called `Authorization` with the value `Token <API token>` where `<API token>` is replaced by the token generated in InfluxDB. Set the database to the bucket that was created and the HTTP method to `GET`. Save and test the connection.
+
+# Storage Space
+
+Metrics with high sample rates may start to consume a large amount of data quickly. If the server running InfluxDB is running out of storage, directories under `/var/lib/docker/volumes/monitoring_influxdb-data/_data/engine/data` (where `monitoring_influxdb-data` is replaced by the volume name used) can be inspected in order to determine which bucket(s) is using all of the space. Each of the directory names here corresponds to the bucket ID seen in the InfluxDB UI. The `ncdu` tool can also be helpful for determining where space is going (`sudo ncdu /`).
+
+If it is determined that a bucket (or buckets) are using all of the storage space, the retention policy for that bucket should be changed to keep data for less time. This can be done from the bucket options in the UI. The retention policies are applied every 30m so it may take that long for the effects of the change to be seen.
+
+That being said, it may still be useful to retain some of that data for a longer time period for historical context or long-term metrics. In that case, the data can be downsampled into a different bucket automatically using an InfluxDb task. See the [documentation here](https://www.influxdata.com/blog/downsampling-influxdb-v2-0/) for more details.
+
+In short, this can be accomplished by creating a new bucket with a longer-term retention policy. Then, in  the `Data Explorer`, craft a query that returns the metric(s) you would like to downsample, complete with the new downsample resolution (aggregate window). For example, in order to downsample the `zpool_stats` measurement (and all of its contained fields) to once an hour, the query might look like:
+
+```
+from(bucket: "truenas-telegraf")
+|> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+|> filter(fn: (r) => r["_measurement"] == "zpool_stats")
+|> aggregateWindow(every: 1h, fn: mean, createEmpty: false)
+```
+
+That being said, the filter could also be more complicated, such as:
+
+```
+from(bucket: "truenas-telegraf")
+|> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+|> filter(fn: (r) => r["_measurement"] == "zpool_stats")
+|> filter(fn: (r) => r["_field"] == "alloc")
+|> filter(fn: (r) => r["state"] == "ONLINE")
+|> filter(fn: (r) => r["host"] == "truenas")
+|> filter(fn: (r) => r["name"] == "tank")
+|> filter(fn: (r) => r["vdev"] == "root")
+|> aggregateWindow(every: 1h, fn: mean, createEmpty: false)
+```
+
+Once the data is being returned in a way you are happy with, change the query window to the timeframe you'd like to backfill (perform a one-time downsampling copy) and then add a `to` line to the end of the query telling InfluxDB to copy the data to the destination bucket. For example:
+
+```
+from(bucket: "truenas-telegraf")
+|> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+|> filter(fn: (r) => r["_measurement"] == "zpool_stats")
+|> aggregateWindow(every: 1h, fn: mean, createEmpty: false)
+|> to(bucket: "truenas-telegraf-long-term", org: "Brewer")
+```
+
+Once this is done, use a different Data Explorer/Query Builder instance to ensure that the data looks as expected in the new bucket.
+
+Finally, create a Task in InfluxDB to perform this downsampling automatically. This can be done by selecting `Save As` from the Query Builder where the downsampling query was constructed. Select `Task` in the resulting dialog box, give it a name, give it a period (the `Every` field) greater than the downsampling window, and select the output bucket. Click `Save As Task` and then, from the `Tasks` page, click on the gear icon next to the Task you just created and select `Edit`.
+
+In the editor, remove and options relating to the start/end time and change the `range` directive to `|> range(start: -task.every)` (instead of `|> range(start: v.timeRangeStart, stop: v.timeRangeStop)`). Any duplicate `to` directives should also be removed (saving as a Task also adds one). At this point, it should look something like:
+
+```
+option task = {name: "Downsample zpool_stats", every: 4h}
+
+from(bucket: "truenas-telegraf")
+    |> range(start: -task.every)
+    |> filter(fn: (r) => r["_measurement"] == "zpool_stats")
+    |> aggregateWindow(every: 1h, fn: mean, createEmpty: false)
+    |> to(bucket: "truenas-telegraf-long-term", org: "Brewer")
+
+```
+
+Save the Task and, again under the gear icon on the `Tasks` page, select `Run`. Take a look at the logs to make sure that it ran successfully. Assuming it did, a Task is now successfully setup to downsample the source data to a separate bucket with a longer retention policy. This new bucket (and its measurements) can now be used in Grafana dashboards and elsewhere.
