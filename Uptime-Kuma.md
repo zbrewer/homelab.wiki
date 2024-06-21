@@ -1,0 +1,1 @@
+[Uptime Kuma](https://github.com/louislam/uptime-kuma) can be used to monitor uptime SLOs and provide alerts for downtime. This can be installed with the Docker Compose file found [here](https://github.com/zbrewer/homelab/blob/main/configs/docker/uptime-kuma/docker-compose.yaml).
