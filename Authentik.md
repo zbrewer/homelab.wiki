@@ -38,3 +38,7 @@ Not go to `Applications > Outposts` in the side panel and click the edit icon ne
 At this point, you should be able to visit the site being protected and be redirected to a login page (it is easiest to test this in an Incognito window so you don't have to sign out of Authentik first). Login with the `akadmin` credentials and you should be taken to your application after providing explicit consent for the application.
 
 ### Additional Users and Permissions
+
+Additional users can be created under `Directory > Users > Create`. After creating a user, expand the dropdown next to it and click the `Set Password` button to set an initial password and enable login. Groups can then be created under `Directory > Groups > Create`. Click on the group name after creating it and go to `Users` at the top in order to add users to that group.
+
+By default, all users can access all apps. If you'd like to setup more specific permissions, you can do that by going to `Applications > Applications` and clicking on the name of the application you want to modify. Click on `Policy / Group / User Bindings` at the top and then click `Create Binding`. Select the appropriate type (User or Group) in the resulting dialog and then select the user or group you'd like to allow. Then click `Create`.
