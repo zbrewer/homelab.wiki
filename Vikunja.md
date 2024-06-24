@@ -20,4 +20,4 @@ If you'd like to use Authentik for SSO authentication, you can follow the [direc
         * Note that the redirect URL in the documentation (`https://vik.company/auth/openid/authentiklogin`) is wrong and the one listed above is what should be used.
     * Set the `authurl`, `clientid`, and `clientsecret` in the Vikunja configuration.
 
-The config.yml file I'm using contains the required changes for Authentik and can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/docker/vikunja/config.yml). Note that the `<client_id>` and `<client_secret>` will need to be set to the values from the OAuth2 provider created in Authentik.
+The config.yml file I'm using contains the required changes for Authentik and can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/docker/vikunja/config.yml). Note that the `<client_id>` and `<client_secret>` will need to be set to the values from the OAuth2 provider created in Authentik. Also note that this configuration disables local login and relies solely on Authentik for auth.
