@@ -70,6 +70,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 
 * [Firefox](https://github.com/zbrewer/homelab/wiki/Firefox): Browser in a browser. Useful when needing to access a site from a different computer, to get around internet browsing restrictions (as long as VPNs aren't blocked), etc.
 * [Homepage](https://github.com/zbrewer/homelab/wiki/Homepage): Convenient landing page providing links to other services running in my homelab.
+* [Vikunja](https://github.com/zbrewer/homelab/wiki/Vikunja): Project management and to-do lists.
 
 ### Virtual Desktops
 * [Cloud Gaming VM](https://github.com/zbrewer/homelab/wiki/Windows-Gaming-VM): Play games running on a remote VM hosted on Proxmox.
