@@ -20,4 +20,8 @@ If you'd like to use Authentik for SSO authentication, you can follow the [direc
         * Note that the redirect URL in the documentation (`https://vik.company/auth/openid/authentiklogin`) is wrong and the one listed above is what should be used.
     * Set the `authurl`, `clientid`, and `clientsecret` in the Vikunja configuration.
 
-The config.yml file I'm using contains the required changes for Authentik and can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/docker/vikunja/config.yml). Note that the `<client_id>` and `<client_secret>` will need to be set to the values from the OAuth2 provider created in Authentik. Also note that this configuration disables local login and relies solely on Authentik for auth. The local login setting can be enabled in the configuration (if desired) while still allowing Authentik login.
+The config.yml file I'm using contains the required changes for Authentik (the `auth` section) and can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/docker/vikunja/config.yml). Note that the `<client_id>` and `<client_secret>` will need to be set to the values from the OAuth2 provider created in Authentik. Also note that this configuration disables local login and relies solely on Authentik for auth. The local login setting can be enabled in the configuration (if desired) while still allowing Authentik login.
+
+# Email Notifications
+
+You may also want to setup email notifications so that Vikunja can send you reminders. You can do that by adding the `mailer` section of my [config file](https://github.com/zbrewer/homelab/blob/main/configs/docker/vikunja/config.yml) (with the config file setup as described above). Replace `<email-address>` with a Gmail address and replace `<app-password>` with an [app password](https://support.google.com/accounts/answer/185833?hl=en) generated from that Gmail account.
