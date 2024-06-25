@@ -81,3 +81,21 @@ from(bucket: "truenas-telegraf")
 ```
 
 Save the Task and, again under the gear icon on the `Tasks` page, select `Run`. Take a look at the logs to make sure that it ran successfully. Assuming it did, a Task is now successfully setup to downsample the source data to a separate bucket with a longer retention policy. This new bucket (and its measurements) can now be used in Grafana dashboards and elsewhere.
+
+# Email alerts
+
+To configure email for Grafana, add the following under the `environment` section for Grafana in the Docker Compose file:
+
+```
+# Configuration for email
+- GF_SMTP_ENABLED=true
+- GF_SMTP_HOST=smtp.gmail.com:465
+- GF_SMTP_USER=example@gmail.com
+- GF_SMTP_PASSWORD=${GMAIL_PASSWORD}
+- GF_SMTP_FROM_ADDRESS=example@gmail.com
+- GF_SMTP_FROM_NAME=Grafana
+```
+
+With `example@gmail.com` replaced by the actual Gmail address that will be sending the email notifications. See my [docker compose file](https://github.com/zbrewer/homelab/blob/main/configs/docker/monitoring/docker-compose.yml) for an example. You will also need to create an [app password](https://support.google.com/accounts/answer/185833?hl=en) for the Gmail account and put it in the `.env` file. This will look like `GMAIL_PASSWORD="password"` with `password` being replaced by the actual app password.
+
+After that is setup, restart Grafana and go to `Alerting > Contact points` in the web interface. Create a new contact point using the Email integration and specify the `Addresses` you would like the alert sent to. Click `Test` and, if all went well, you should receive a test email alert.
