@@ -11,3 +11,7 @@ Instructions for self-hosting are available on the [UniFi website](https://help.
 # Updates
 
 The UniFi controller can be updated using an update script from the same [source](https://community.ui.com/questions/UniFi-Installation-Scripts-or-UniFi-Easy-Update-Script-or-UniFi-Lets-Encrypt-or-UniFi-Easy-Encrypt-/ccbc7530-dd61-40a7-82ec-22b17f027776) as the install scripts.
+
+# Email Alerts
+
+Email settings can be configured under `Settings > System > Advanced`. Select `Custom Server` under `Email Services` and enter `smtp.gmail.com` as the server, `465` as the port, check the `SSL` box, and check the `Authentication` box. Enter the email address as the username and generate an [app password](https://support.google.com/accounts/answer/185833?hl=en) to use at the password. Send a test email (if you'd like) and save the settings. You'll also need to make sure the destination email address is correct for your admin account(s) under the `Admins` tab.
