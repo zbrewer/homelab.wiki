@@ -69,3 +69,5 @@ After these changes are made, the Docker compose stack should be restarted and t
 ```
 docker compose exec worker ak test_email destination-email@gmail.com
 ```
+
+The test email can also be sent using the `Test` button (looks like a test tube) next to the `default-email-transport` under `Events > Notification Transports` in the Admin Interface of the web UI. Before sending a test via the UI, the logged-in user's email address must be set under `Directory> Users`.
