@@ -25,3 +25,19 @@ WATCHTOWER_NOTIFICATION_URL: >
 Be sure the define the `NOTIFICATIONS_HOSTNAME` (name you would like to show up in the email subject), `EMAIL_SENDER`, `EMAIL_SENDER_PASS`, and `DEST_EMAIL` environment variables. Note that the email addresses should include the domain name (i.e. `test@gmail.com`) and the `EMAIL_SENDER_PASS` should be a Gmail [app password](https://support.google.com/accounts/answer/185833?hl=en) that is URL encoded (spaces replaced by `%20`).
 
 Notifications should be sent when the container is restarted so that is the easiest way to test that this is working. This can be [disabled](https://containrrr.dev/watchtower/arguments/#without_sending_a_startup_message) later (if desired) or the `WATCHTOWER_NOTIFICATIONS_LEVEL` can be changed to something higher than `info` (such as `warn`) to prevent them from being sent.
+
+### Pushover
+
+The following block is an example of what can be added to the `environment` section of the `docker-compose.yml` file in order to setup alerts that are sent via Pushover. The Pushover URL can be added in addition to the email URL, if you desire notifications through both channels. See [the official documentation](https://containrrr.dev/shoutrrr/v0.8/services/pushover/) for Pushover URL parameters.
+
+```
+# Settings for notifications
+WATCHTOWER_NOTIFICATIONS_HOSTNAME: ${NOTIFICATIONS_HOSTNAME}
+# Additional notification URLs can be added to this list (space separated), if desired.
+# See https://containrrr.dev/watchtower/notifications/#shoutrrr_notifications for instructions.
+# See https://containrrr.dev/shoutrrr/v0.8/services/overview/ for a list of available options.
+WATCHTOWER_NOTIFICATION_URL: >
+  pushover://shoutrrr:${PUSHOVER_API_TOKEN}@${PUSHOVER_USER_KEY}
+```
+
+Note that the `PUSHOVER_API_TOKEN` should be a token created for Watchtower in Pushover and the `PUSHOVER_USER_KEY` should be the high-level user key for your Pushover account. Be sure to define these as environment variables in a `.env` file or using the `Environment variables` section in Portainer.
