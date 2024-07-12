@@ -74,6 +74,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Vikunja](https://github.com/zbrewer/homelab/wiki/Vikunja): Project management and to-do lists.
 * [Speedtest](https://github.com/zbrewer/homelab/wiki/Speedtest): Self-hosted speedtest.
 * [Actual Budget](https://github.com/zbrewer/homelab/wiki/Actual-Budget): Budgeting and financial tool.
+* [Wiki.js](https://github.com/zbrewer/homelab/wiki/Wiki.js): Self-hosted wiki.
 
 ### Virtual Desktops
 * [Cloud Gaming VM](https://github.com/zbrewer/homelab/wiki/Windows-Gaming-VM): Play games running on a remote VM hosted on Proxmox.
