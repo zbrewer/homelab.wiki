@@ -2,4 +2,4 @@ There is a [Firefox Docker container](https://github.com/jlesage/docker-firefox)
 
 # Installation
 
-Place the [docker-compose.yaml](https://github.com/zbrewer/homelab/blob/main/configs/docker/firefox/docker-compose.yaml) in a new directory in the Docker root and, in that same location, create a directory named `data`. Then start and run the container as normal (`$ docker compose up -d`).
+Create a data directory for Firefox on the Docker host and edit the [docker-compose.yaml](https://github.com/zbrewer/homelab/blob/main/configs/docker/firefox/docker-compose.yaml) file to point to it. Then create and start a stack with the compose file, as normal.
