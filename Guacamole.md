@@ -16,6 +16,22 @@ Now place the [docker-compose.yaml](https://github.com/zbrewer/homelab/blob/main
 
 Once it is running, navigate to `http://<docker-ip>:8080/guacamole` to visit the UI and login. The default username is `guacadmin` and the default password (which should be changed immediately) is also `guacadmin`.
 
+### OAuth2/OpenID Connect Authentication
+
+I'm using [Authentik](https://github.com/zbrewer/homelab/wiki/Authentik) as my identity management system and for SSO. This can be setup to work with Guacamole per the [instructions on the Authentik website](https://docs.goauthentik.io/integrations/services/apache-guacamole/). That being said, there are a couple important things to note first.
+
+As the instructions point out, you should pre-create your Authentik user in the Guacamole database before enabling OpenID login for Guacamole. Do this using the default admin user (`guacadmin`) and give this new user access to all permissions and to any existing connections. It is important to make sure that the **username in Guacamole is the email address of the user in Authentik** in order for the user to get mapped correctly. If, for some reason, permissions are not set correctly, comment out the `OPENID` environment variables in the Guacamole `docker-compose.yml` and restart the stack. This will re-enable local login so that you can login as the `guacadmin` user and make changes as necessary.
+
+The rest of the setup is relatively straightforward although it should be noted that any authority or other mismatches (such as the expected issuer having a trailing `/` but the actual issuer not having one) will cause a redirect loop. Looking at the logs of the Guacamole container can generally provide useful information about what is going wrong. As an example, the below are the environment variables I added to my Guacamole config:
+
+```
+OPENID_AUTHORIZATION_ENDPOINT: https://authentik.brew.foo/application/o/authorize/
+OPENID_CLIENT_ID: <redacted>
+OPENID_ISSUER: https://authentik.brew.foo/application/o/guacamole/
+OPENID_JWKS_ENDPOINT: https://authentik.brew.foo/application/o/guacamole/jwks/
+OPENID_REDIRECT_URI: https://guacamole.brew.foo/guacamole/
+```
+
 # Use
 
 ### Windows
