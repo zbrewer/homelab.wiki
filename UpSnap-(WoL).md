@@ -1,4 +1,4 @@
-[UpSnap](https://github.com/seriousm4x/UpSnap) is a web application for sending WoL magic packets. Since it sends to the network's broadcast address, it must be running on the same VLAN as the computers I want to wake up. For me, these are primarily on the `Users` VLAN so I created a new Docker host there to run it.
+[UpSnap](https://github.com/seriousm4x/UpSnap) is a web application for sending WoL magic packets.
 
 # Installation
 
@@ -11,6 +11,8 @@ I use [Authentik](https://github.com/zbrewer/homelab/wiki/Authentik) as my ident
 You should now be able to login to UpSnap using Authentik, which will create the user using the username from Authentik. This user will initially have no permissions so log back into UpSnap as the admin and assign appropriate permissions to the new user(s).
 
 # Use from a separate VLAN
+
+In order to wake up a computer on a separate VLAN or network segment, be sure to enter its IP address in UpSnap in addition to its MAC address. Then, specify the subnet mask as `255.255.255.255`. This will cause UpSnap to use the remote host's IP address specifically as the broadcast address. Since this packet has a L4 IP address, it can be routed to the appropriate network segment. In order to make sure that this works, ensure that any firewall is configured to allow UpSnap WOL packets (port 9) through to the remote host. You may also need to configure a static entry for the remote host in the ARP table so that the packet can be delivered appropriately, even if it has been off for a while.
 
 ### Windows Ping Response
 
