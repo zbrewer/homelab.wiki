@@ -14,7 +14,7 @@ You should now be able to login to UpSnap using Authentik, which will create the
 
 In order to wake up a computer on a separate VLAN or network segment, be sure to enter its IP address in UpSnap in addition to its MAC address. Then, specify the subnet mask as `255.255.255.255`. This will cause UpSnap to use the remote host's IP address specifically as the broadcast address. Since this packet has a L3 IP address, it can be routed to the appropriate network segment. In order to make sure that this works, ensure that any firewall is configured to allow UpSnap WOL packets (port 9) through to the remote host. You may also need to configure a static entry for the remote host in the ARP table so that the packet can be delivered appropriately, even if it has been off for a while.
 
-See [here](/homelab/wiki/Guacamole#wol-in-guacamole) for a more in-depth explanation of why this works.
+See [here](/zbrewer/homelab/wiki/Guacamole#wol-in-guacamole) for a more in-depth explanation of why this works.
 
 ### Windows Ping Response
 
