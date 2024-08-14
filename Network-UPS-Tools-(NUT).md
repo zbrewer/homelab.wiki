@@ -94,7 +94,7 @@ $ upsc <ups-name-from-ups.conf>@localhost
 
 Information about the UPS should be printed out and the basic install should be complete. Remote servers can now be set up to read this data (using the username and password configured) if `netserver` mode was used.
 
-# Web Interface
+## Web Interface
 
 If a web server for monitoring the UPS status is also desired, the following steps can be taken.
 
@@ -124,17 +124,9 @@ Finally, uncomment the following line in `/etc/nut/upsset.conf`:
 
 The web interface should now be accessible at `http://<ip_address>/cgi-bin/nut/upsset.cgi` and the monitoring page will be at `http://<ip_address>/cgi-bin/nut/upsstats.cgi`. The username and password required to access them are the same as configured earlier.
 
-# Telegraf/InfluxDB
+# NUT Client Installation
 
-UPS statistics can be exported to InfluxDB using the native [UPSD plugin](https://github.com/influxdata/telegraf/tree/release-1.24/plugins/inputs/upsd). The documentation specifies the input plugin parameters that should be set but this mostly just amounts to setting the NUT server IP address, port, and login credentials. The Telegraf config file I use can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/nut/telegraf.conf).
-
-Telegraf can then be run on the same machine as NUT (using localhost/127.0.0.1 as the `server`) or via Docker. Installing Telegraf natively can be accomplished as per the [Telegraf docs](https://docs.influxdata.com/telegraf/v1.27/install/). A Docker setup can be completed using the [files here](https://github.com/zbrewer/homelab/tree/main/configs/docker/telegraf). In the Docker case, put the `telegraf.conf` (renamed to `apc-network-shelf-telegraf.conf`), `docker-compose.yaml`, and `env` (rename to `.env`) files in a directory together. Set the username, password, and InfluxDB token in the `.env` file and remove any containers from `docker-compose.yaml` file that aren't needed. Start Docker with `docker compose up -d` from the same directory.
-
-These metrics can then be displayed in Grafana using the dashboard configuration [here](https://github.com/zbrewer/homelab/blob/main/configs/grafana/nut-ups.json).
-
-# Proxmox
-
-Proxmox, unfortunately, does not have any NUT integration built in to the GUI; however, it is relatively simple to set it up to monitor a remote NUT server (which can be running as on of the guests, as in my case) and automatically shutdown when the UPS reaches a low battery state.
+If you would like additional clients to monitor a primary NUT server (that has been set up in `netserver` mode), they can be configured as NUT clients. This is useful in cases such as with the APC UPS where the UPS may have a single USB connection but you want it to be monitored by more than one server. Upon reaching a low battery state, the primary NUT server will signal each of the clients to shutdown before shutting itself down and turning off the UPS.. 
 
 To do this, first install the `nut` package:
 
@@ -147,7 +139,7 @@ Next, edit the `/etc/nut/nut.conf` file so that the mode is set as `netclient`.
 Finally, edit `/etc/nut/upsmon.conf` to contain the appropriate line to monitor the remote server. This will be in the form:
 
 ```
-MONITOR <system> <powervalue> <username> <password> ("primary"|"secondary")
+MONITOR <ups-name@host> <powervalue> <username> <password> ("primary"|"secondary")
 ```
 
 In the case of my Eaton UPS, this looks like:
@@ -156,6 +148,16 @@ In the case of my Eaton UPS, this looks like:
 MONITOR eaton-5px2200rt@10.0.10.230 1 monuser <password> secondary
 ```
 
-Finally, with that configured, start the nut client with the `upsmon start` command.
+Finally, with that configured, start the nut client with the `upsmon start` command. You should be able to confirm that it is communicating with the primary NUT server using the `upsc ups-name@host` command (for example, `upsc eaton-5px2200rt@10.0.10.230`). This should print the UPS information.
+
+# Additional Configuration
 
 If you'd like to change the default low battery threshold (which causes the clients to shut down), the configuration for the UPS can be edited on the NUT server in the `/etc/nut/ups.conf` file. Add the `ignorelb` option to ignore the UPS's low battery status and then specify a new percentage remaining with `override.battery.charge.low` and/or a new time (in seconds) remaining with `override.battery.runtime.low`.
+
+# Telegraf/InfluxDB
+
+UPS statistics can be exported to InfluxDB using the native [UPSD plugin](https://github.com/influxdata/telegraf/tree/release-1.24/plugins/inputs/upsd). The documentation specifies the input plugin parameters that should be set but this mostly just amounts to setting the NUT server IP address, port, and login credentials. The Telegraf config file I use can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/nut/telegraf.conf).
+
+Telegraf can then be run on the same machine as NUT (using localhost/127.0.0.1 as the `server`) or via Docker. Installing Telegraf natively can be accomplished as per the [Telegraf docs](https://docs.influxdata.com/telegraf/v1.27/install/). A Docker setup can be completed using the [files here](https://github.com/zbrewer/homelab/tree/main/configs/docker/telegraf). In the Docker case, put the `telegraf.conf` (renamed to `apc-network-shelf-telegraf.conf`), `docker-compose.yaml`, and `env` (rename to `.env`) files in a directory together. Set the username, password, and InfluxDB token in the `.env` file and remove any containers from `docker-compose.yaml` file that aren't needed. Start Docker with `docker compose up -d` from the same directory.
+
+These metrics can then be displayed in Grafana using the dashboard configuration [here](https://github.com/zbrewer/homelab/blob/main/configs/grafana/nut-ups.json).
