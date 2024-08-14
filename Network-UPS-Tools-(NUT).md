@@ -33,7 +33,7 @@ $ sudo apt-get update && sudo apt-get install nut nut-client nut-server
 Next, configure the UPS in NUT by editing `/etc/nut/ups.conf` to contain the following at the bottom (the text in the brackets is the name of the UPS and can be whatever you like):
 
 ```
-[truenas-ups]
+[apc-ups]
 driver = usbhid-ups
 port = auto
 desc = "APC Back-UPS ES 750"
@@ -57,10 +57,10 @@ Next, edit `/etc/nut/upsmon.conf` to contain the following:
 
 ```
 # MONITOR <system> <powervalue> <user> <password> ("master"|"slave")
-MONITOR truenas-ups@localhost 1 monuser <password> master
+MONITOR apc-ups@localhost 1 monuser <password> master
 ```
 
-In this example, `truenas-ups` is the name configured above, `upsmon` will be the monitoring user, and `<password>` will be replaced with the password. Note that the username and password here can be anything and will only be used by secondary clients of this NUT server, if any (see below for instructions on how to set that UP). Next, edit `/etc/nut/upsd.users` to contain the same user:
+In this example, `apc-ups` is the name configured above, `upsmon` will be the monitoring user, and `<password>` will be replaced with the password. Note that the username and password here can be anything and will only be used by secondary clients of this NUT server, if any (see below for instructions on how to set that UP). Next, edit `/etc/nut/upsd.users` to contain the same user:
 
 ```
 [monuser]
@@ -158,7 +158,27 @@ Finally, with that configured, start the nut client with the `upsmon start` comm
 
 # Additional Configuration
 
-If you'd like to change the default low battery threshold (which causes the clients to shut down), the configuration for the UPS can be edited on the NUT server in the `/etc/nut/ups.conf` file. Add the `ignorelb` option to ignore the UPS's low battery status and then specify a new percentage remaining with `override.battery.charge.low` and/or a new time (in seconds) remaining with `override.battery.runtime.low`.
+## Power Off Behavior
+
+By default, when a low battery threshold is reached (based on either time remaining or battery percentage, whichever happens first) the NUT server(s) connected to that UPS will begin shutting down. What exactly happens here depends on the mode that it is running in.
+
+If the NUT server is in `standalone` mode, it will shut itself down and signal the UPS to turn off when it is done.
+
+If it is in `netserver` mode, it will signal its clients (running in `netclient` mode and with the `secondary` designation in their `MONITOR` stanza in `/etc/nut/upsmon.conf`) to shut down and then wait a pre-designated amount of time for those operations to complete. It will then shut itself down and signal the UPS to turn off when it is done.
+
+Finally, if it is in `netclient` mode, it will receive the shutdown command from the primary server when the primary server determines that the low battery condition has been reached and it will shut itself down.
+
+Be default, the UPS defines the low battery threshold and NUT respects this. More advanced UPSs (such as the Eaton UPS I use) allow this threshold to be configured directly on the UPS; however, when using simpler UPSs (such as the APC UPS I have), this may not be an option. In that case you can change the default low battery threshold by editing the configuration for the UPS in the `/etc/nut/ups.conf` file. Add the `ignorelb` option to ignore the UPS's low battery status and then specify a new percentage remaining with `override.battery.charge.low` and/or a new time (in seconds) remaining with `override.battery.runtime.low`. For example, for the APC UPS, this might look like:
+
+```
+[truenas-ups]
+driver = usbhid-ups
+port = auto
+desc = "APC Back-UPS ES 750"
+ignorelb
+override.battery.charge.low = 50
+override.battery.runtime.low = 300
+```
 
 # Telegraf/InfluxDB
 
