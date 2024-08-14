@@ -4,6 +4,8 @@ In addition, I have an Eaton 5PX-2200RT with an Eaton Network Card-MS installed 
 
 # Installation and Configuration
 
+## Server/Standalone/Primary Mode
+
 Start by setting up Linux on whatever machine will be monitoring your UPS. This could already be done (for example, if monitoring from Proxmox or TrueNAS) but you could also create a new Linux LXC or VM somewhere.
 
 If setting up a new Raspberry Pi for monitoring, install the [Raspberry Pi OS](https://www.raspberrypi.com/software/) using the latest installer from their website. Headless install mode is particularly convenient to set up the installed OS on the SD card with an SSH server, password, and IP address so that you never have to plug a monitor in.
@@ -128,7 +130,7 @@ The web interface should now be accessible at `http://<ip_address>/cgi-bin/nut/u
 
 TrueNAS has a NUT integration built-in that can be configured via the GUI. See the [instructions here](https://github.com/zbrewer/homelab/wiki/TrueNAS#ups-nut-integration) for more information.
 
-# NUT Client Installation
+## Client/Secondary Mode
 
 If you would like additional clients to monitor a primary NUT server (that has been set up in `netserver` mode), they can be configured as NUT clients. This is useful in cases such as with the APC UPS where the UPS may have a single USB connection but you want it to be monitored by more than one server. Upon reaching a low battery state, the primary NUT server will signal each of the clients to shutdown before shutting itself down and turning off the UPS.. 
 
