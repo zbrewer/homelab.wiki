@@ -2,7 +2,11 @@ I'm using an old [APC Back-UPS ES 750](https://networkupstools.org/ddl/APC/Back-
 
 In addition, I have an Eaton 5PX-2200RT with an Eaton Network Card-MS installed in my server rack to power everything there. I still use NUT to monitor this UPS from the servers that it protects, but this time via SNMP connection to the Eaton UPS's network card instead of direct USB. This allows each server to connect to the UPS directly instead of having to communicate with (and host) a central NUT server for this UPS. In addition, it allows me to configure the behavior for each server (such as the low battery threshold) independently, if desired.
 
-# Installation and Configuration
+# Overview
+
+TODO
+
+# Installation
 
 ## Server/Standalone/Primary Mode
 
@@ -168,7 +172,13 @@ If it is in `netserver` mode, it will signal its clients (running in `netclient`
 
 Finally, if it is in `netclient` mode, it will receive the shutdown command from the primary server when the primary server determines that the low battery condition has been reached and it will shut itself down.
 
-Be default, the UPS defines the low battery threshold and NUT respects this. More advanced UPSs (such as the Eaton UPS I use) allow this threshold to be configured directly on the UPS; however, when using simpler UPSs (such as the APC UPS I have), this may not be an option. In that case you can change the default low battery threshold by editing the configuration for the UPS in the `/etc/nut/ups.conf` file. Add the `ignorelb` option to ignore the UPS's low battery status and then specify a new percentage remaining with `override.battery.charge.low` and/or a new time (in seconds) remaining with `override.battery.runtime.low`. For example, for the APC UPS, this might look like:
+This behavior can be configured based on the options below:
+
+### Low Battery Threshold
+
+Be default, the UPS defines the low battery threshold and NUT respects this. More advanced UPSs (such as the Eaton UPS I use) allow this threshold to be configured directly on the UPS; however, when using simpler UPSs (such as the APC UPS I have), this may not be an option. It is also useful to be able to set this in NUT if there are some clients that you would like to turn off before the UPS-defined low battery threshold has been reached (load shedding).
+
+In order to change the default low battery threshold, edit the configuration for the UPS in the `/etc/nut/ups.conf` file. Add the `ignorelb` option to ignore the UPS's low battery status and then specify a new percentage remaining with `override.battery.charge.low` and/or a new time (in seconds) remaining with `override.battery.runtime.low`. For example, for the APC UPS, this might look like:
 
 ```
 [truenas-ups]
@@ -179,6 +189,16 @@ ignorelb
 override.battery.charge.low = 50
 override.battery.runtime.low = 300
 ```
+
+Note, however, that this is only an option if NUT is running in `standalone` or `netserver` mode and that changes to the `netserver` will affect its clients as well.
+
+### UPS Shutdown
+
+Sometimes, it may not be desirable to shut down the UPS when the server running NUT shuts down. For example, if there are many clients of an SNMP UPS with different shutdown thresholds configured, the clients that shutdown earlier shouldn't cause the UPS to power off since there are still other clients running. On the other hand, in a simple example like with the APC NUT server, shutting down the UPS might be exactly what is desired.
+
+Direct connections likely support UPS Shutdown by default while SNMP connections with a read-only user likely won't allow this. That being said, you can test whether or not shutting down the UPS itself from a given NUT server works but using the command: `upsmon -c fsd`. This will attempt to power cycle the UPS (as if power was lost and then restored). If the UPS power cycles, NUT will shut it down after the NUT server shuts off. If the UPS doesn't shut down, NUT won't be able to turn it off.
+
+In the event that NUT is able to turn the UPS off, but you don't want it to, you can **TODO**
 
 # Telegraf/InfluxDB
 
