@@ -192,6 +192,8 @@ override.battery.runtime.low = 300
 
 Note, however, that this is only an option if NUT is running in `standalone` or `netserver` mode and that changes to the `netserver` will affect its clients as well.
 
+These options can be reloaded without restarting the server using the `upsdrvctl start` command.
+
 ### UPS Shutdown
 
 Sometimes, it may not be desirable to shut down the UPS when the server running NUT shuts down. For example, if there are many clients of an SNMP UPS with different shutdown thresholds configured, the clients that shutdown earlier shouldn't cause the UPS to power off since there are still other clients running. On the other hand, in a simple example like with the APC NUT server, shutting down the UPS might be exactly what is desired.
