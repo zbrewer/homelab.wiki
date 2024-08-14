@@ -1,18 +1,20 @@
-Unfortunately, TrueNAS Scale wasn't able to monitor my old [APC Back-UPS ES 750](https://networkupstools.org/ddl/APC/Back-UPS_ES_750.html) directly so I installed [Network UPS Tools](https://networkupstools.org/index.html) (NUT for short) on an old first-gen Raspberry Pi instead by following [this guide](https://www.howtoraspberry.com/2020/11/how-to-monitor-ups-with-raspberry-pi/). This allowed me to monitor the UPS over the network and gracefully shut down TrueNAS if power was lost.
+I'm using an old [APC Back-UPS ES 750](https://networkupstools.org/ddl/APC/Back-UPS_ES_750.html) to power my ISP's ONT and a few other devices outside of my server rack. This can't be monitored by any of the devices it is powering (or over the network) directly so I installed [Network UPS Tools](https://networkupstools.org/index.html) (NUT for short) on an old first-gen Raspberry Pi by following [this guide](https://www.howtoraspberry.com/2020/11/how-to-monitor-ups-with-raspberry-pi/). This allows me to monitor the UPS over the network and shut it down when the low battery threshold is reached.
 
-Later, when I upgraded to an Eaton 5PX-2200RT with a Eaton Network Card-MS for monitoring, I still used NUT (this time installed on a Debian CT running in Proxmox) to allow integration with Truenas (and other servers) over the network. Below are general install instructions with a few differences pointed out for each of these setups (direct USB v.s. SNMP over the network).
+In addition, I have an Eaton 5PX-2200RT with an Eaton Network Card-MS installed in my server rack to power everything there. I still use NUT to monitor this UPS from the servers that it protects, but this time via SNMP connection to the Eaton UPS's network card instead of direct USB. This allows each server to connect to the UPS directly instead of having to communicate with (and host) a central NUT server for this UPS. In addition, it allows me to configure the behavior for each server (such as the low battery threshold) independently, if desired.
 
-### Installation
+# Installation and Configuration
 
-Install the [Raspberry Pi OS](https://www.raspberrypi.com/software/) using the latest installer from their website. Headless install mode is particularly convenient to set up the installed OS on the SD card with an SSH server, password, and IP address so that you never have to plug a monitor in. Alternatively, install the latest Debian release in a LXC or on the hardware of your choice.
+Start by setting up Linux on whatever machine will be monitoring your UPS. This could already be done (for example, if monitoring from Proxmox or TrueNAS) but you could also create a new Linux LXC or VM somewhere.
 
-After installing the OS, SSHing in, and ensuring that all of the packages are updated, the UPS can be plugged in via USB. Check that it is detected by taking a look at the output of:
+If setting up a new Raspberry Pi for monitoring, install the [Raspberry Pi OS](https://www.raspberrypi.com/software/) using the latest installer from their website. Headless install mode is particularly convenient to set up the installed OS on the SD card with an SSH server, password, and IP address so that you never have to plug a monitor in.
+
+After installing the OS, SSHing in, and ensuring that all of the packages are updated. If connecting the UPS via USB, plug it in and check that it is detected by taking a look at the output of:
 
 ```
 $ lsusb
 ```
 
-Alternatively, configure SNMP in the settings of the UPS's network card (ideally SNMP v3 so that there is some authentication) and test to make sure that it can be reached from the server on which NUT will be installed. This can be done by installing the `snmp` package and then using a command such as the following:
+Alternatively, configure SNMP in the settings of the UPS's network card (ideally SNMP v3 so that there is some authentication) and test to make sure that it can be reached from the server on which NUT will be installed. This may involve configuring the firewall to allow the NUT server to reach the UPS's network card on the appropriate port (usually UDP and port 161). The connection test can be performed by installing the `snmp` package and then using a command such as the following:
 
 ```
 $ snmpwalk -v3 -l authNoPriv -u <user> -A <password> <ip_address> <base_oid>
@@ -56,7 +58,7 @@ Next, edit `/etc/nut/upsmon.conf` to contain the following:
 MONITOR truenas-ups@localhost 1 monuser <password> master
 ```
 
-In this example, `truenas-ups` is the name configured above, `upsmon` will be the monitoring user, and `<password>` will be replaced with the password. Next, edit `/etc/nut/upsd.users` to contain the same user:
+In this example, `truenas-ups` is the name configured above, `upsmon` will be the monitoring user, and `<password>` will be replaced with the password. Note that the username and password here can be anything and will only be used by secondary clients of this NUT server, if any (see below for instructions on how to set that UP). Next, edit `/etc/nut/upsd.users` to contain the same user:
 
 ```
 [monuser]
@@ -64,13 +66,19 @@ In this example, `truenas-ups` is the name configured above, `upsmon` will be th
    upsmon master
 ```
 
-With that done, enable the server mode by changing the last line of `/etc/nut/nut.conf` to:
+With that done, if this NUT server will be a primary host that other NUT servers connect to, enable the server mode by changing the last line of `/etc/nut/nut.conf` to:
 
 ```
 MODE=netserver
 ```
 
-Finally, edit `/etc/nut/upsd.conf` to set the monitoring interface ([see this thread](https://www.reddit.com/r/raspberry_pi/comments/7cocs0/pi_as_nut_server_problems_with_listen/)). This file should contain:
+If, on the other hand, this NUT server will operate in standalone mode (no clients connected to it), you can make the last line of `/etc/nut/nut.conf`:
+
+```
+MODE=standalone
+```
+
+Finally, if using the `netserver` mode, edit `/etc/nut/upsd.conf` to set the monitoring interface ([see this thread](https://www.reddit.com/r/raspberry_pi/comments/7cocs0/pi_as_nut_server_problems_with_listen/)). This file should contain:
 
 ```
 LISTEN 127.0.0.1 3493
@@ -81,10 +89,10 @@ LISTEN 0.0.0.0 3493
 Next, restart the server and type:
 
 ```
-$ upsc truenas-ups@localhost
+$ upsc <ups-name-from-ups.conf>@localhost
 ```
 
-Information about the UPS should be printed out and the basic install should be complete. Remote servers can now be set up to read this data (using the username and password configured).
+Information about the UPS should be printed out and the basic install should be complete. Remote servers can now be set up to read this data (using the username and password configured) if `netserver` mode was used.
 
 # Web Interface
 
@@ -99,7 +107,7 @@ $ sudo apt-get install apache2 nut-cgi
 Next, edit `/etc/nut/hosts.conf` to contain:
 
 ```
-MONITOR truenas-ups@localhost "Truenas UPS"
+MONITOR <ups-name>@localhost "Readable UPS Name"
 ```
 
 Now, enable CGI in the web server and restart it:
