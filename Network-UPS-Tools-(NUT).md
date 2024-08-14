@@ -124,6 +124,10 @@ Finally, uncomment the following line in `/etc/nut/upsset.conf`:
 
 The web interface should now be accessible at `http://<ip_address>/cgi-bin/nut/upsset.cgi` and the monitoring page will be at `http://<ip_address>/cgi-bin/nut/upsstats.cgi`. The username and password required to access them are the same as configured earlier.
 
+## TrueNAS
+
+TrueNAS has a NUT integration built-in that can be configured via the GUI. See the [instructions here](https://github.com/zbrewer/homelab/wiki/TrueNAS#ups-nut-integration) for more information.
+
 # NUT Client Installation
 
 If you would like additional clients to monitor a primary NUT server (that has been set up in `netserver` mode), they can be configured as NUT clients. This is useful in cases such as with the APC UPS where the UPS may have a single USB connection but you want it to be monitored by more than one server. Upon reaching a low battery state, the primary NUT server will signal each of the clients to shutdown before shutting itself down and turning off the UPS.. 
