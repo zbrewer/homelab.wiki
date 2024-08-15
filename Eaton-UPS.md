@@ -37,3 +37,7 @@ It is worth noting that my firewall, primary server, and primary switch are all 
 On the other hand, when the UPS hits 50% power, it will trigger the primary server to shutdown and give it 120s to do so (the shutdown duration). After this, it will cut power to the main group. This will turn off the firewall and switch as well. The firewall isn't configured to gracefully shutdown since there isn't data loss to be concerned about at that point and so that it remains running as long as possible so that other shutdown commands/packets can be routed.
 
 When power is restored, the UPS will turn the main outlet group back on when the battery charge reaches 70%. The firewall and main server are set to always turn on when power is restored so they will both boot, along with the switch. This will bring the primary network back up. After 5 min (300s) the primary NAS's power will be restored and it will boot. This should give the firewall enough of a head start so that the network is back up when the NAS boots. Finally, the power to the backup NAS will be restored after another 5 minutes (300s).
+
+# Other UPS Settings
+
+TODO
