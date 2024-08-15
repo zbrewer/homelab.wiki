@@ -22,10 +22,14 @@ Telegraf can be set up simply using [this docker-compose file](https://github.co
 
 [This dashboard](https://github.com/zbrewer/homelab/blob/main/configs/grafana/eaton-ups.json) can then be loaded in Grafana to display the data.
 
-# Power-Loss Configuration
+# Shutdown Parameters
 
-TODO
+What happens when power is lost/restored can largely be configured on the `Shutdown Parameters` page in the Eaton web interface. In my case, I have this configured as follows:
 
-# Power Restored Configuration
+| Output | On battery                                                                         | System Shutdown                                                    | Restart                 |
+|--------|------------------------------------------------------------------------------------|--------------------------------------------------------------------|-------------------------|
+| Master | If remaining time under 300s or if CAPACITY under 50% (`after` checkbox unchecked) | Duration 120s and `Turn off UPS after Sequential Shutdown` enabled | If capacity exceeds 70% |
+| Group1 | Switch off after 900s or capacity under 0%                                         | 5s                                                                 | Switch on after 300s    |
+| Group2 | Switch off after 420s or capacity under 0%                                         | 5s                                                                 | Switch on after 600s    |
 
-TODO
+It is worth noting that my firewall, primary server, and primary switch are all attached to the `master` group, my primary NAS is on `Group1` and my backup NAS is on `Group2`.
