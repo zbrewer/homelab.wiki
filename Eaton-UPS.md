@@ -12,7 +12,7 @@ In this case, `1.3.6.1.4.1.705.1` is the base MIB OID for Eaton UPSs (found in t
 
 # NUT
 
-With SNMP set up, I installed Network UPS Tools (NUT) in a Debian LXC (see the [NUT page](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)) for instructions) in order to provide a NUT server. TrueNAS and Proxmox could then be set up as NUT clients (per their individual instructions) in order to perform automated shutdowns after power loss.
+With SNMP set up, I installed Network UPS Tools (NUT) on the protected servers that I wanted to shutdown automatically per the instructions on the [NUT page](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)). Specifically, I set them all up in `standalone` mode using the `snmp-ups` driver. This means that each server communicates with the UPS directly and allows me to configure the UPS behavior directly through its web interface. This also means that each protected server running NUT will shut down when the configured low power threshold is reached but that I can also override this on a per-server basis to shutdown earlier. This allows me to, for example, shed the NAS load more quickly in order to save battery power and ensure a safe shutdown.
 
 # InfluxDB/Telegraf
 
