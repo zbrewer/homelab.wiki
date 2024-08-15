@@ -2,10 +2,6 @@ I'm using an old [APC Back-UPS ES 750](https://networkupstools.org/ddl/APC/Back-
 
 In addition, I have an Eaton 5PX-2200RT with an Eaton Network Card-MS installed in my server rack to power everything there. I still use NUT to monitor this UPS from the servers that it protects, but this time via SNMP connection to the Eaton UPS's network card instead of direct USB. This allows each server to connect to the UPS directly instead of having to communicate with (and host) a central NUT server for this UPS. In addition, it allows me to configure the behavior for each server (such as the low battery threshold) independently, if desired.
 
-# Overview
-
-TODO
-
 # Installation
 
 ## Server/Standalone/Primary Mode
