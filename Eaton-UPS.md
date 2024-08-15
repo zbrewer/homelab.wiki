@@ -21,3 +21,11 @@ Telegraf can be configured to read UPS data from either NUT or SNMP directly and
 Telegraf can be set up simply using [this docker-compose file](https://github.com/zbrewer/homelab/tree/main/configs/docker/telegraf) with [this Telegraf config](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/eaton/telegraf.conf) in the same directory (renamed to `eaton-server-room-telegraf.conf`). Configure the InfluxDB key and the SNMP password in the `.env` file (along with bucket name, server addresses, etc. in the Telegraf config) and remove unneeded container definitions from `docker-compose.yaml`. Start the container with `docker compose up -d` from the same directory. Data should then be populated in InfluxDB.
 
 [This dashboard](https://github.com/zbrewer/homelab/blob/main/configs/grafana/eaton-ups.json) can then be loaded in Grafana to display the data.
+
+# Power-Loss Configuration
+
+TODO
+
+# Power Restored Configuration
+
+TODO
