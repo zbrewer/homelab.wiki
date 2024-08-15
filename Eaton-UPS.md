@@ -32,11 +32,15 @@ What happens when power is lost/restored can largely be configured on the `Shutd
 | Group1 | Switch off after 900s or capacity under 0%                                         | 5s                                                                 | Switch on after 300s    |
 | Group2 | Switch off after 420s or capacity under 0%                                         | 5s                                                                 | Switch on after 600s    |
 
+# Power Lost/Power Regained Scenarios
+
 It is worth noting that my firewall, primary server, and primary switch are all attached to the `master` group, my primary NAS is on `Group1` and my backup NAS is on `Group2`. The NASs are configured to power off after 300s and 120s on battery (respectively) through their NUT configs so this ensures that there is ample time for them to shutdown before their outlet groups are turned off. They also don't need a shutdown duration on the outlet groups since the servers should already be off when the outlet group cuts power.
 
 On the other hand, when the UPS hits 50% power, it will trigger the primary server to shutdown and give it 120s to do so (the shutdown duration). After this, it will cut power to the main group. This will turn off the firewall and switch as well. The firewall isn't configured to gracefully shutdown since there isn't data loss to be concerned about at that point and so that it remains running as long as possible so that other shutdown commands/packets can be routed.
 
 When power is restored, the UPS will turn the main outlet group back on when the battery charge reaches 70%. The firewall and main server are set to always turn on when power is restored so they will both boot, along with the switch. This will bring the primary network back up. After 5 min (300s) the primary NAS's power will be restored and it will boot. This should give the firewall enough of a head start so that the network is back up when the NAS boots. Finally, the power to the backup NAS will be restored after another 5 minutes (300s).
+
+I should also note that the APC UPS powering the fiber ONT from my ISP (and a few other things) will also shut itself off when its charge level reaches 50%. This will prevent the battery from being damaged by over-discharge and provides enough for another boot and shutdown if the power is restored briefly. This is accomplished by running a NUT server on a Raspberry Pi (as described [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)#serverstandaloneprimary-mode)), overriding its [low battery threshold](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)#low-battery-threshold), and ensuring that [UPS shutdown](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)#ups-shutdown) is configured correctly and will actually shutdown the UPS. When power is restored, this UPS will also turn back on automatically, thereby bringing the ONT and Raspberry Pi running NUT back up.
 
 # Other UPS Settings
 
