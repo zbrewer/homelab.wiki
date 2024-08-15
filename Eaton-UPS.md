@@ -44,4 +44,10 @@ I should also note that the APC UPS powering the fiber ONT from my ISP (and a fe
 
 # Other UPS Settings
 
-TODO
+In order for the above to work, there are a couple more settings that must be configured via the UPS control panel itself. The values that should be set are the default values but are documented here as well for completeness.
+
+* `On/Off settings > Forced reboot` -> `Enable`
+* `On/Off settings > Auto restart` -> `Enable`
+* `On/Off settings > Sleep mode` -> `Disable`
+* `On/Off settings > Remote command` -> `Enable`
+* `Battery settings > Deep discharge protection` -> `Yes`
