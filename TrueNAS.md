@@ -10,15 +10,21 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 ## UPS (NUT) Integration
 
-First, set up NUT on a Raspberry Pi per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)). Next go to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS`.
+### Client Mode
 
-Set the `Identifier` which is the name that was set when configuring NUT. For example, it would be `truenas-ups` if the command `upsc truenas-ups@localhost` is what it used to get the UPS status on the Raspberry Pi. The `UPS Mode` should be set to `Slave`, the `Remote Host` should be set to the IP address of the Raspberry Pi, the `Remote Port` should be `3493`, and the `Port or Hostname` option should be set to `auto`. Finally, the `Monitor User` and `Monitor Password` should be set to those configured when setting up NUT on the Raspberry Pi.
+First, set up the NUT server (if you haven't already) per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)). Next go to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS`.
 
-From here, the shutdown behavior can be configured. I like to set the `Shutdown Mode` to `UPS goes on battery`, the `Shutdown Timer` to `60` (this is measured in seconds), and the `Shutdown Command` to `/sbin/shutdown -h`.
+Set the `Identifier` which is the name that was set when configuring NUT in `ups.conf`. For example, it would be `eaton-5px2200rt` if the command `upsc eaton-5px2200rt@localhost` is what it used to get the UPS status on the NUT server. The `UPS Mode` should be set to `Slave`, the `Remote Host` should be set to the IP address of the Raspberry Pi, the `Remote Port` should be `3493`, and the `Port or Hostname` option should be set to `auto`. Finally, the `Monitor User` and `Monitor Password` should be set to those configured when setting up NUT on the Raspberry Pi.
+
+From here, the shutdown behavior can be configured. I like to set the `Shutdown Mode` to `UPS goes on battery`, the `Shutdown Timer` to `300` (this is measured in seconds), and the `Shutdown Command` to `/sbin/shutdown -h`.
 
 Save this and, from the `Services` page, click the slider next to `UPS` to ensure it is running and tick the `Start Automatically` box to ensure that it starts at boot.
 
-At this point, the UPS integration should be successfully configured but you can unplug the UPS for 60s and wait to see if the TrueNAS box successfully starts to shut down.
+At this point, the UPS integration should be successfully configured. You can test connectivity and communication with the NUT server by going to `System Settings > Shell` and typing `upsc ups-name@nut-server-ip` where the UPS name and NUT server IP are the values you configured in the NUT settings page. You should see the UPS data printed out if it is successful. As another way to test, you can also unplug the UPS for the configured duration and wait to see if the TrueNAS box successfully starts to shut down.
+
+### Standalone Mode
+
+TODO
 
 ## Data Protection
 
