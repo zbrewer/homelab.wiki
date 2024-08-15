@@ -24,7 +24,27 @@ At this point, the UPS integration should be successfully configured. You can te
 
 ### Standalone Mode
 
-TODO
+Standalone mode in TrueNAS is useful if it is directly connected to the UPS (via USB or other cable) or if using a UPS with its own network card and connecting via SNMP (like the [Eaton UPS](https://github.com/zbrewer/homelab/wiki/Eaton-UPS) that I use). If connected via cable, the directions on the [NUT page](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)) can largely be adapted to TrueNAS. The rest of this section will focus on setting this up with the Eaton UPS I use connected via SNMP.
+
+Just like when setting up in client mode, start by going to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS` in order to bring up the UPS options. Set the `Identifier` to whatever you'd like to call the UPS locally, the `UPS Mode` to `Master`, the `Driver` to `Eaton ups 5 ConnectUPS X/ BD / E Slot Network port (snmp-ups)` (the `snmp-ups` is the actual driver and the important part), and the `Port or Hostname` to the IP address of the UPS's network card. Also set the `Monitor User` and `Monitor Password` to whatever you'd like (these would just be used for other NUT clients to connect) and uncheck `Remote Monitor` (unless you'd like that feature).
+
+From here, the shutdown behavior can be configured just like in client mode. I like to set the `Shutdown Mode` to `UPS goes on battery`, the `Shutdown Timer` to `300` (this is measured in seconds), and the `Shutdown Command` to `/sbin/shutdown -h`. Leave the `Power Off UPS` box unchecked.
+
+Finally, the `Other Options` section must be configured. Set the `No Communication Warning Time` if you are getting spurious alerts (to something less than the shutdown timer, such as 60s) and the `Description` to something useful.
+
+Finally, set the following in the `Auxiliary Parameters (ups.conf)` field:
+
+```
+mibs = auto
+snmp_version = v3
+secLevel = authNoPriv
+secName = <snmp_readonly_username>
+authPassword = <snmp_password>
+```
+
+Note that the `<snmp_user>` should be replaced with a (read only) username from the CNMP config of your UPS's network card and the `<snmp_password>` should be set to the corresponding password.
+
+Save the UPS settings and click the `Running` toggle next to `UPS` on the `Services` page and check the `Start Automatically` box. This will start the UPS monitor and make sure it starts at boot. You can then once again test connectivity and communication with the UPS by going to `System Settings > Shell` and typing `upsc ups-name@nut-server-ip`
 
 ## Data Protection
 
