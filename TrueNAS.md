@@ -8,7 +8,7 @@ The ISO for installation can be downloaded from the [TrueNAS website](https://ww
 
 # Configuration
 
-### UPS (NUT) Integration
+## UPS (NUT) Integration
 
 First, set up NUT on a Raspberry Pi per the instructions [here](https://github.com/zbrewer/homelab/wiki/Network-UPS-Tools-(NUT)). Next go to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS`.
 
@@ -20,7 +20,7 @@ Save this and, from the `Services` page, click the slider next to `UPS` to ensur
 
 At this point, the UPS integration should be successfully configured but you can unplug the UPS for 60s and wait to see if the TrueNAS box successfully starts to shut down.
 
-### Data Protection
+## Data Protection
 
 These are all configured under the `Data Protection` tab. In addition to the cloud sync tasks (described above) I have the following set up:
 * Scrub task at 00:00 on Sunday (weekly)
@@ -29,7 +29,7 @@ These are all configured under the `Data Protection` tab. In addition to the clo
     * Short test at 00:00 on Saturday
     * Long test at 00:00 on day 1 of the month
 
-### ARC Size
+## ARC Size
 
 By default, the Adaptive Replacement Cache (ARC) that ZFS uses is limited to 50% of the installed RAM. While this helps provide some overhead for containers and the system when running in memory-limited environments, this is too low of a setting for a dedicated NAS with a large amount of RAM (128GB in my case). In order to get around this, navigate to `System Settings > Advanced` in the TrueNAS UI and click on `Add` under the `Init/Shutdown Scripts` header. In the dialog that opens up afterwards, type a meaningful description, set the `Type` to `Command`, set `When` to `Post Init`, the `Timeout` to `10`, make sure it is enabled, and enter the following for the command:
 
@@ -55,7 +55,7 @@ Important caveat: This may not work perfectly with Linux (which TrueNAS Scale is
 
 I use Samba (SMB/CIFS) as the primary method of sharing my datasets across machines. This is because it supports ACLs and is reasonably well integrated/supported on most systems that I use. The official TrueNAS documentation can be found [here](https://www.truenas.com/docs/scale/scaletutorials/shares/smb/addsmbshares/).
 
-### Users
+## Users
 
 Before setting up a Samba share, users and groups that govern permissions must first be created. Start by creating groups under `Credentials > Local Groups' and pressing the `Add` button to create a new one. The name can be whatever you would like (as can the GID, generally) but the `Samba Authentication` box should be ticked since we would like to use the group for that purpose.
 
@@ -63,7 +63,7 @@ Next, create necessary users by going to `Credentials > Local Users' and pressin
 
 If this user will just exist for Samba authentication, the `Home Directory` can be set to `/nonexistent` and `Create Home Directory` can be unchecked. This will prevent an unused home directory from being created for the user. In this case, the `Shell` can also be set to `nologin` (`/usr/sbin/nologin`) to prevent any local login by the user. This helps increase security as well in case the account is compromised. Finally, ensure the `Samba Authentication` box is ticked and click `Save` to create the user.
 
-### Permissions
+## Permissions
 
 After creating users and groups, the dataset that will be shared needs to be configured to use these for access control. This can be done by going to `Datasets`, selecting the dataset to configure, and clicking `Edit` next to `Permissions`. This will open the ACL Editor which can be used to set permissions for the dataset. One important note about this is that the `Read` **and** `Execute` permissions are needed to be able to list dataset/directory contents.
 
@@ -71,7 +71,7 @@ Pre-set helpers exist for setting up home directory permissions and a few other 
 
 ![Media ACLs](https://github.com/zbrewer/homelab/assets/1130885/e3f8db63-97ee-4085-98b5-5306126a360d)
 
-### Shares
+## Shares
 
 Finally, creating the shares themselves requires going to the `Shares` tab in TrueNAS and clicking the `Add` button next to `Windows (SMB) Shares`. The `Purpose` can generally be left set to `Default share parameters` unless one of the other options is a better fit. The path should point to the dataset the share is being created for and the name can be whatever you want it to be.
 
@@ -87,7 +87,7 @@ I have a cloud sync task set up to perform automatic cloud backups of my critica
 
 I use Backblaze B2 as my cloud backup solution due to the fact that it is affordable and well integrated into TrueNAS Scale. Below are the instructions for setting up backups and restoring them. See also the [TrueNAS documentation](https://www.truenas.com/docs/core/coretutorials/tasks/creatingcloudsynctasks/) for more details.
 
-### Backup Setup
+## Backup Setup
 
 In order to set up an automated backup, first go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
 
@@ -101,13 +101,13 @@ At this point, a basic (unencrypted) backup has been set up. This is convenient 
 
 From here, a dry-run can be completed and the cloud sync task can be saved. The first time it runs it will likely have to upload large amounts of data to create the initial backup but subsequent runs should just upload the changes. Note too that a `Bandwidth Limit` can be specified here to reduce the impact that large backup operations have on the network (at the expense of backup times).
 
-### Backup Restore Instructions (Automated)
+## Backup Restore Instructions (Automated)
 
 First, ensure that TrueNAS is installed and a basic configuration is in place. Also, make sure that there is a pool with a dataset that the backup should be restored into. With this done, the easiest way to create the restore task is to set up the backup task exactly as was done before/described above (except for the fact that a schedule isn't necessary at this time).
 
 Next, click on the `Restore` button next to the cloud sync task on the `Data Protection` page (looks like a clock with an arrow encircling it). Choose a `Transfer Mode` (`COPY` or `SYNC`) and the dataset the data should be restored into and then click the `Restore` button. This creates a new cloud sync task for the restore operation but doesn't run it yet. To do this, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
 
-### Backup Restore Instructions (Manual)
+## Backup Restore Instructions (Manual)
 
 If it is impractical to recreate the original backup task first or additional control is desired, the restore cloud sync task can be created by hand. First, go to `Credentials > Backup Credentials` in TrueNAS and click `Add` next to `Cloud Credentials`. Select `Backblaze B2` as the provider and create an application key on the Backblaze website. Copy the key here and verify it/save.
 
@@ -117,7 +117,7 @@ If encryption was set up when the backup was created, the `Remote Encryption` an
 
 Now press the `Dry Run` button and, assuming everything checks out, press save. Finally, after saving, press the `Run Now` button (looks like a play symbol) next to the backup restore cloud sync task that was just created on the `Data Protection` page. This will start the backup restore process.
 
-### Backup Restore Instructions (Without TrueNAS)
+## Backup Restore Instructions (Without TrueNAS)
 
 TrueNAS uses `rclone` under the hood for cloud sync tasks. This means that the Backblaze data can be restored even without using TrueNAS if necessary.
 
@@ -151,7 +151,7 @@ In addition to the automated cloud sync backup(s) mentioned above, a local remov
 
 The easiest way to set this up is to use TrueNAS [local replication tasks](https://www.truenas.com/docs/scale/scaletutorials/dataprotection/replication/localreplicationscale/). This allows you to take advantage of ZFS features (snapshots, scrubs, etc.) and also enables incremental backups (so that only new data is copied each time). On top of that, it doesn't require any additional software and doesn't involve another computer or the network.
 
-### Setup
+## Setup
 
 In order to set this up, first plug in an unused HDD to the TrueNAS system. I'm using a portable USB drive and it was recognized immediately. To check that it was, go to the `Storage` tab and you should see it listed as unassigned. On this same page, you will now need to set up a new pool containing the drive using the `New Pool` option. In the pool creation wizard, give it a name, enable encryption (since physical control of the drive will be reduced when stored offsite), set it up as a single disk stripe (the only option with one disk, although TrueNAS will give you a warning about the fact that this doesn't have any redundancy), and skip all of the special VDEV sections. Once done, the new pool should show up under the `Storage` tab dashboard with the capacity of your portable disk. An important note here, TrueNAS will likely prompt you to download the encryption key. **Make sure that you do this and back it up**. Without the key, you will not be able to access the data on the offline backup in the event that the primary pool is lost.
 
@@ -163,11 +163,11 @@ Give the task a name (or accept the default) and click `Next`. On this page, sel
 
 Finally, click `Save` which will save the task and begin running it. Repeat this process for any other datasets you wish to back up and wait for them all to complete.
 
-### Drive Disconnect
+## Drive Disconnect
 
 In order to disconnect the drive after performing a backup (replication tasks), go to the `Storage` page in TrueNAS and click on the `Export/Disconnect` button next to the offline backup pool. On the next dialog, **uncheck** the `Destroy all data on this pool?` and the `Delete saved configurations from TrueNAS?` options. Confirm that you'd like to export/disconnect and click the `Export/Disconnect` button. At this point, the drive can be physically unplugged.
 
-### Drive Re-Connect
+## Drive Re-Connect
 
 After plugging the drive back in, go to the `Storage` tab in TrueNAS where you should see an indication that a new disk was detected (`Unassigned Disks` message). Click on `Import Pool` in the upper-right and select your offline backup pool from the dropdown. Click `Import`. Once this is done, replication tasks can be re-run (along with other maintenance items, such as scrubs) before disconnecting the drive again (the drive may first need to be unlocked using passphrase or keyfile from the `Datasets` page).
 
@@ -179,7 +179,7 @@ The configuration can be restored using a similar process. Visit `System Setting
 
 # Monitoring
 
-### Built-In Graphite Exporters
+## Built-In Graphite Exporters
 
 TrueNAS can be monitored on a Grafana dashboard by using Telegraf as an intermediary to convert the Graphite metrics format exported by Truenas into a format that can be consumed by InfluxDB (and therefore used by Grafana).
 
@@ -187,7 +187,7 @@ In order to do this, ensure that there is a Telegraf container configured in Doc
 
 With this configured, go into TrueNAS under the `Reporting` tab and select `Exporters` in the upper right. Click `Add` on the next page and, in the resulting dialog box, enter the name of the exporter (anything works here - this is just so that you can identify it), select `GRAPHITE` as the type, enter the IP of the Docker host for the `Destination Ip`, enter the port of the Telegraf container for the `Destination Port`, and enter anything you'd like as the `Namespace`. Save and ensure that the exporter is enabled. At this point, you should start seeing data populated in InfluxDB.
 
-### Telegraf Container
+## Telegraf Container
 
 While the above technique exports most necessary metrics, those exported by the `zpool_influxdb` tool are not included. This tool includes some useful stats, such as pool usage and fragmentation, but Telegraf (running in a container) can be used to export them to the same InfluxDB bucket. Credit for this setup goes to [this Reddit post](https://www.reddit.com/r/homelab/comments/13rxlux/comment/jr28fuy/).
 
@@ -248,6 +248,6 @@ Workload details:
 
 Ensure that the firewall is configured so that the container running in TrueNAS can access the InfluxDB server on the TCP port it uses (`8086` in my case). Start the container and check the logs for errors. You should start seeing data populated in InfluxDB.
 
-### Dashboard
+## Dashboard
 
 With the Docker images for Graphite conversion and Telegraf metrics exporting configured and launched, data should be populated from Truenas into InfluxDB. Now, the [Grafana dashboard config](https://github.com/zbrewer/homelab/blob/main/configs/grafana/truenas.json) can be imported to start displaying the data. Note that the host, pool, and other fields may need to be adjusted in the dashboard for the specific setup being used.
