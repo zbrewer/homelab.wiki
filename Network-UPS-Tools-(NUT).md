@@ -200,7 +200,7 @@ Sometimes, it may not be desirable to shut down the UPS when the server running 
 
 Direct connections likely support UPS Shutdown by default while SNMP connections with a read-only user likely won't allow this. That being said, you can test whether or not shutting down the UPS itself from a given NUT server works but using the command: `upsmon -c fsd`. This will attempt to power cycle the UPS (as if power was lost and then restored). If the UPS power cycles, NUT will shut it down after the NUT server shuts off. If the UPS doesn't shut down, NUT won't be able to turn it off.
 
-In the event that NUT is able to turn the UPS off, but you don't want it to, you can **TODO**
+In the event that NUT is able to turn the UPS off, but you don't want it to, you can comment out the `POWERDOWNFLAG` line in `/etc/nut/upsmon.conf` to prevent the POWERDOWN file (flag) that is checked at shutdown from being written. Alternatively, you could remove or comment out the line (at least the `/sbin/upsdrvctl shutdown` portion that actually shuts down the UPS) in the shutdown script located at `/usr/lib/systemd/system-shutdown/nutshutdown`.
 
 # Telegraf/InfluxDB
 
