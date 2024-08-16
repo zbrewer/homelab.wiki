@@ -28,9 +28,9 @@ Standalone mode in TrueNAS is useful if it is directly connected to the UPS (via
 
 Just like when setting up in client mode, start by going to `System Settings > Services` in the left hand menu and click on the configure icon next to `UPS` in order to bring up the UPS options. Set the `Identifier` to whatever you'd like to call the UPS locally, the `UPS Mode` to `Master`, the `Driver` to `Eaton ups 5 ConnectUPS X/ BD / E Slot Network port (snmp-ups)` (the `snmp-ups` is the actual driver and the important part), and the `Port or Hostname` to the IP address of the UPS's network card. Also set the `Monitor User` and `Monitor Password` to whatever you'd like (these would just be used for other NUT clients to connect) and uncheck `Remote Monitor` (unless you'd like that feature).
 
-From here, the shutdown behavior can be configured just like in client mode. I like to set the `Shutdown Mode` to `UPS goes on battery`, the `Shutdown Timer` to `300` (this is measured in seconds), and the `Shutdown Command` to `/sbin/shutdown -h`. Leave the `Power Off UPS` box unchecked.
+From here, the shutdown behavior can be configured just like in client mode. I like to set the `Shutdown Mode` to `UPS goes on battery`, the `Shutdown Timer` to `120` (this is measured in seconds), and the `Shutdown Command` to `/sbin/shutdown -h`. Leave the `Power Off UPS` box unchecked.
 
-Finally, the `Other Options` section must be configured. Set the `No Communication Warning Time` if you are getting spurious alerts (to something less than the shutdown timer, such as 60s) and the `Description` to something useful.
+Finally, the `Other Options` section must be configured. Set the `No Communication Warning Time` if you are getting spurious alerts (to something less than the shutdown timer, such as 30s) and the `Description` to something useful.
 
 Finally, set the following in the `Auxiliary Parameters (ups.conf)` field:
 
