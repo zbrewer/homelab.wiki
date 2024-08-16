@@ -53,6 +53,8 @@ secName = readuser
 authPassword = <password>
 ```
 
+Also note that, if you're planning on overriding the low battery threshold on the Eaton UPS, it won't set the low battery flag when this new threshold is reached. Instead, you'll need to configure this here in `ups.conf` on the NUT server side. See the instructions below for how to do this.
+
 Next, edit `/etc/nut/upsmon.conf` to contain the following:
 
 ```
