@@ -182,7 +182,7 @@ driver = usbhid-ups
 port = auto
 desc = "APC Back-UPS ES 750"
 ignorelb
-override.battery.charge.low = 50
+override.battery.charge.low = 60
 override.battery.runtime.low = 300
 ```
 
