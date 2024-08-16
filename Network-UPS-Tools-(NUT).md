@@ -174,7 +174,7 @@ This behavior can be configured based on the options below:
 
 ### Low Battery Threshold
 
-Be default, the UPS defines the low battery threshold and NUT respects this. More advanced UPSs (such as the Eaton UPS I use) allow this threshold to be configured directly on the UPS; however, when using simpler UPSs (such as the APC UPS I have), this may not be an option. It is also useful to be able to set this in NUT if there are some clients that you would like to turn off before the UPS-defined low battery threshold has been reached (load shedding).
+By default, the UPS defines the low battery threshold and NUT respects this. More advanced UPSs (such as the Eaton UPS I use) allow this threshold to be configured directly on the UPS; however, it doesn't set the low battery flag to initiate server shutdown on the UPS side. Instead, this value must be set in NUT and it must be told to ignore the low battery flag from the UPS. This is also useful when using simpler UPSs (such as the APC UPS I have), where this may not be a configuration option at all. Finally, this technique is also useful if there are some clients that you would like to turn off before the UPS-defined low battery threshold has been reached (for load shedding).
 
 In order to change the default low battery threshold, edit the configuration for the UPS in the `/etc/nut/ups.conf` file. Add the `ignorelb` option to ignore the UPS's low battery status and then specify a new percentage remaining with `override.battery.charge.low` and/or a new time (in seconds) remaining with `override.battery.runtime.low`. For example, for the APC UPS, this might look like:
 
