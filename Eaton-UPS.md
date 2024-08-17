@@ -28,7 +28,7 @@ What happens when power is lost/restored can largely be configured on the `Shutd
 
 | Output | On battery                                                                         | System Shutdown                                                    | Restart                 |
 |--------|------------------------------------------------------------------------------------|--------------------------------------------------------------------|-------------------------|
-| Master | If remaining time under 300s or if CAPACITY under 50% (`after` checkbox unchecked) | Duration 240s and `Turn off UPS after Sequential Shutdown` enabled | If capacity exceeds 70% |
+| Master | If remaining time under 300s or if CAPACITY under 50% (`after` checkbox unchecked) | Duration 300s and `Turn off UPS after Sequential Shutdown` enabled | If capacity exceeds 70% |
 | Group1 | Switch off after 900s or capacity under 0%                                         | 5s                                                                 | Switch on after 300s    |
 | Group2 | Switch off after 600s or capacity under 0%                                         | 5s                                                                 | Switch on after 600s    |
 
@@ -36,7 +36,7 @@ What happens when power is lost/restored can largely be configured on the `Shutd
 
 It is worth noting that my firewall, primary server, and primary switch are all attached to the `master` group, my primary NAS is on `Group1` and my backup NAS is on `Group2`. The NASs are configured to power off after 120s on battery through their NUT configs so this ensures that there is ample time for them to shutdown before their outlet groups are turned off. They also don't need a shutdown duration on the outlet groups since the servers should already be off when the outlet group cuts power.
 
-On the other hand, when the UPS hits 50% power, it will trigger the primary server to shutdown and give it 240s to do so (the shutdown duration). After this, it will cut power to the main group. This will turn off the firewall and switch as well. The firewall isn't configured to gracefully shutdown since there isn't data loss to be concerned about at that point and so that it remains running as long as possible so that other shutdown commands/packets can be routed.
+On the other hand, when the UPS hits 50% power, it will trigger the primary server to shutdown and give it 300s to do so (the shutdown duration). After this, it will cut power to the main group. This will turn off the firewall and switch as well. The firewall isn't configured to gracefully shutdown since there isn't data loss to be concerned about at that point and so that it remains running as long as possible so that other shutdown commands/packets can be routed.
 
 When power is restored, the UPS will turn the main outlet group back on when the battery charge reaches 70%. The firewall and main server are set to always turn on when power is restored so they will both boot, along with the switch. This will bring the primary network back up. After 5 min (300s) the primary NAS's power will be restored but it won't boot automatically since it was shutdown gracefully and the power restored behavior is set to `last`. Finally, the power to the backup NAS will be restored after another 5 minutes (300s). The backup NAS also won't automatically boot for the same reason.
 
