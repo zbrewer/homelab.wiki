@@ -109,3 +109,9 @@ After that is setup, restart Grafana and go to `Alerting > Contact points` in th
 ### Pushover
 
 Pushover is very simple to configure in Grafana. Create a new `Application` for Grafana in the Pushover UI and copy the Application/API token. Then, in Grafana, create a new Contact Point under `Alerting > Contact points` and set the integration type to `Pushover`. Paste in the `API Token` that you copied from Pushover and then copy the `User key` from Pushover and paste it in as well. Send a test notification and, once you have confirmed that it works, save the Contact Point.
+
+## Global Configuration
+
+There is really only one global configuration option that I had to set before using alerts in Grafana: the `GF_SERVER_ROOT_URL` environment variable. This tells Grafana what its root URL is so that it can be used in notification templates. Specifically, Grafana's default notification template will include a link to the firing alert and a link to create a silence for it. By default, these links are to a `localhost` address which, while not wrong, doesn't make it easy to use them. Instead, setting the base URL that you actually use will make the links clickable and much more useful.
+
+The `GF_SERVER_ROOT_URL` variable can be set from the `environment` section of the Docker Compose file, like the other environment variables. See [my configuration](https://github.com/zbrewer/homelab/blob/main/configs/docker/monitoring/docker-compose.yml) for an example. It is important to note that the URL should start with the protocol (such as `https://`) and end without a trailing slash since Grafana just appends the path to this string to generate URLs.
