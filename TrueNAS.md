@@ -197,6 +197,24 @@ In order to disconnect the drive after performing a backup (replication tasks), 
 
 After plugging the drive back in, go to the `Storage` tab in TrueNAS where you should see an indication that a new disk was detected (`Unassigned Disks` message). Click on `Import Pool` in the upper-right and select your offline backup pool from the dropdown. Click `Import`. Once this is done, replication tasks can be re-run (along with other maintenance items, such as scrubs) before disconnecting the drive again (the drive may first need to be unlocked using passphrase or keyfile from the `Datasets` page).
 
+# Replication to Second NAS
+
+Another backup technique that I employ as part of my layered backup scheme is using a second local NAS. This server is smaller (fewer bays) than the primary server and is only booted once a week for long enough to perform the backups and any maintenence items (pool scrubs, S.M.A.R.T. tests, etc.).
+
+Since this backup is updated more frequently than the offline backup, restoring from it results in a shorter period during which new data may have been lost. In addition, this additional NAS is setup with redundancy in its ZFS pool and performs frequent scrubs so it is more able to protect against bitrot.
+
+On the other hand, it doesn't get updated as frequently as the offsite backup (although this is a choice based on power use) but it is easier and quicker to restore from. Not only that, but since the disks are a one-time cost (until they fail), it is more feasible to have large amounts of storage and therefore backup large items (such as VM disk backups and media files) that, while not irreplaceable, would certainly be a pain to recreate.
+
+## Setup
+
+In order to setup this system, first install TrueNAS on the second server using the instructions above. Install/test your drives and setup a pool.
+
+Next, on your primary NAS (the one you are replicating from), create a new local user under `Credentials > Local Users`. This user will be used by the second (backup) NAS to authenticate itself on the primary NAS. Give it whatever username you'd live (such as `truenas-backup-replication`) and check the `Disable Password` box since only SSH keys will be used. Next, give it a home directory (you may need to create a new dataset in your pool for this), give it a shell (such as `bash`), and select the `Allow all sudo commands` box (alternatively, add `/usr/sbin/zfs` to the `Allowed sudo commands` section. Save this user.
+
+With that done, return to the backup NAS and navigate to `Credentials > Backup Credentials`. Click `Add` next to `SSH Connections` and use the `Semi-automatic` setup method. Fill in the rest of the fields, making sure to check the `Enable passwordless sudo for zfs commands` box. Also note that the `Username` is the username of the user that was just created on the primary NAS. The `Admin Username`/`Admin Password` are the username and password of the normal admin user on the primary NAS that you use to login via the web interface (these credentials are needed so that the connection can be setup automatically on both sides). Once you click `Save` you should get a success message and see the connection in the UI. If you get an error message avout "self signed certificates", choose to try again ignoring the error and it should succeed.
+
+With the connection setup, create a dataset(s) in the pool on the backup NAS with the same name as the one(s) you would like to backup from the primary NAS. Now go to `Data Protection` and click `Add` next to `Replication Tasks`. Select `On a Different System` for the `Source Location` and select the SSH connection that was just made. Select `Use Sudo for ZFS Commands` on the dialog box that opens (or check the box in the configuration pane). Select the source and destination datasets, give the task a name, and set any other relevent options (recursive, encryption, etc.) that you would like. Finally, save and run the task.
+
 # Configuration Backup/Restore
 
 The configuration file can be downloaded for backup by visiting `System Settings > General`, clicking on `Manage Configuration` in the upper right-hand corner, and selecting `Download File`. selecting `Export Password Secret Seed` on the subsequent dialog box will allow the configuration to be used on a new boot device if the current device becomes corrupted. That being said, this configuration now contains secrets and should not be stored publicly.
