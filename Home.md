@@ -31,6 +31,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 ### Storage
 
 * [TrueNAS](https://github.com/zbrewer/homelab/wiki/TrueNAS): Primary storage solution. Provides a nice UI for managing storage features easily (backups, snapshots, ZFS pool scrubs, etc.).
+* [TrueCommand](https://github.com/zbrewer/homelab/wiki/TrueCommand): Centralized management dashboard for TrueNAS systems.
 
 ### Container Management
 
