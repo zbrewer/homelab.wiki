@@ -55,6 +55,25 @@ First, the Linux machine must be setup as a VNC server by following a guide [suc
 1. Don't use the `-localhost` flag with the vncserver expecting to be able to connect over an SSH tunnel - this isn't supported by Guacamole.
 2. Ensure that the vncserver is started as a systemd service, otherwise you will need to connect some other way (such as SSH) first in order to start the server.
 3. In Ubuntu specifically, Firefox is installed as a snap by default which doesn't work right without a Display Manager and some other pieces. To get around this (assuming something like xfce is being used for VNC), you can either [follow a guide](https://www.omgubuntu.co.uk/2022/04/how-to-install-firefox-deb-apt-ubuntu-22-04) to install the Firefox DEB package or use a different browser.
+4. Follow a guide like [this one](https://itsjustbytes.wordpress.com/2024/05/09/install-config-vncserver-with-gnome/) to setup the VNC server with Gnome. The important bits are to install the packages `gnome-panel gnome-settings-daemon metacity nautilus gnome-terminal xserver-xorg-core` and to set the contents of the `~/.vnc/xstartup` to the following:
+
+```
+#!/bin/bash
+#xrdb $HOME/.Xresources
+#startxfce4 &
+
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+
+[ -x /etc/vnc/xstartup ] && exec /etc/vnc/xstartup
+[ -r $HOME/.Xresources ] && xrdb $HOME/.Xresources
+
+export XKL_XMODMAP_DISABLE=1
+export XDG_CURRENT_DESKTOP="GNOME-Flashback:Unity"
+export XDG_MENU_PREFIX="gnome-flashback-"
+
+gnome-session --session=gnome-flashback-metacity --disable-acceleration-check &
+```
 
 Once the server is set up, make sure the correct port is allowed through your firewall, if applicable. This will typically be `5900` for the local session (the one displayed on the physical/virtual display), `5901` for the first virtual session, `5902` for the second virtual session, etc. This should have been determined while setting up the server.
 
