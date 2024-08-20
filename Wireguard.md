@@ -1,5 +1,7 @@
 Wireguard is a relatively easy to configure, performant VPN that is well supported across systems. For that reason, it is the primary VPN solution that I use for remote access to internal systems and encrypting traffic on untrusted networks.
 
+Note that the instructions below describe running an independent Wireguard server; however, it can also be run directly on an OPNsense firewall. See the [instructions on the OPNsense page](https://github.com/zbrewer/homelab/wiki/OPNsense#wireguard-server-road-warrior-setup) for more details.
+
 # Prerequisites
 
 ### DDNS Server
