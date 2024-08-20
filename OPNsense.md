@@ -130,3 +130,13 @@ Now, navigate to the `Rules` tab and create a new rule for the download limit. S
 An upload pipe can be created in the same way except for the fact that its `Target` will be the upload pipe and its `Source` and `Destination` will be flipped (in other words, the `Source` will be the subnet and the `Destination` will be `any`). Save and apply this pipe as well.
 
 It is important to specify the `WAN` interface for these rules since they will then control the bandwidth between the WAN (internet) and the guest network (subnet) while not limiting any local throughput.
+
+# Wireguard Server (Road Warrior Setup)
+
+OPNsense itself can run a Wireguard server to allow remote connections. The [official OPNsense documentation](https://docs.opnsense.org/manual/how-tos/wireguard-client.html) does a good job of walking through this process so I just want to add a few notes here.
+  
+The first point worth noting is that the new Wireguard setup will get its own interface in OPNsense. This is a "virtual" interface since its traffic will be tunneled and travel over some other physical interface (typically the WAN). This means that L2 concepts, such as VLANS, don't apply here. If you'd like to configure it to have the same access as the other VPN interface/subnet (which may have its own VLAN), you can create a new group under `Firewall > Groups` and put both interfaces there. Then move all firewall rules to this group. This will ensure that they have the same access. That being said, additional rules can still be added to each interface independently, if desired.
+  
+The next point worth noting is that the new Wireguard interface will need its own address space (subnet) that is independent from any that have already been created. The easiest way to do this is to use an entirely new class C block (/24 aka a subnet mask of 255.255.255.0); however, it could also be done by splitting a class C block and using part for the VPN VLAN/other VPN hosts and part for the Wireguard Road Warrior interface. This could be useful if, for example, you'd like to keep the first two octets of your network addresses consistent and use the third octet to indicate that it is a VPN IP. This is just a matter of preference but see the cheat sheet [here](https://dnsmadeeasy.com/support/subnet) for examples of sub-class C blocks.
+  
+Finally, the last point worth noting is that [reflection NAT](https://docs.opnsense.org/manual/how-tos/nat_reflection.html) is not a problem with this setup; however, you will need to ensure that the firewall is configured to allow connections to the firewall itself on the Wireguard port internally.
