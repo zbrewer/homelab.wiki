@@ -215,6 +215,17 @@ With that done, return to the backup NAS and navigate to `Credentials > Backup C
 
 With the connection setup, create a dataset(s) in the pool on the backup NAS with the same name as the one(s) you would like to backup from the primary NAS. Now go to `Data Protection` and click `Add` next to `Replication Tasks`. Select `On a Different System` for the `Source Location` and select the SSH connection that was just made. Select `Use Sudo for ZFS Commands` on the dialog box that opens (or check the box in the configuration pane). Select the source and destination datasets, give the task a name, and set any other relevent options (recursive, encryption, etc.) that you would like. Finally, save and run the task.
 
+## Power On Schedule
+
+```
+#!/bin/bash
+ipmitool -H 10.0.99.21 -I lanplus -L OPERATOR -U <username> -P <password> chassis power on
+```
+
+```
+30 0 2,9,16,23 * * /root/start_backup_server.sh
+```
+
 # Configuration Backup/Restore
 
 The configuration file can be downloaded for backup by visiting `System Settings > General`, clicking on `Manage Configuration` in the upper right-hand corner, and selecting `Download File`. selecting `Export Password Secret Seed` on the subsequent dialog box will allow the configuration to be used on a new boot device if the current device becomes corrupted. That being said, this configuration now contains secrets and should not be stored publicly.
