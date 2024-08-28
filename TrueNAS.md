@@ -199,7 +199,7 @@ After plugging the drive back in, go to the `Storage` tab in TrueNAS where you s
 
 # Replication to Second NAS
 
-Another backup technique that I employ as part of my layered backup scheme is using a second local NAS. This server is smaller (fewer bays) than the primary server and is only booted once a week for long enough to perform the backups and any maintenence items (pool scrubs, S.M.A.R.T. tests, etc.).
+Another backup technique that I employ as part of my layered backup scheme is using a second local NAS. This server is smaller (fewer bays) than the primary server and is only booted once a week for long enough to perform the backups and any maintenance items (pool scrubs, S.M.A.R.T. tests, etc.).
 
 Since this backup is updated more frequently than the offline backup, restoring from it results in a shorter period during which new data may have been lost. In addition, this additional NAS is setup with redundancy in its ZFS pool and performs frequent scrubs so it is more able to protect against bitrot.
 
@@ -211,20 +211,42 @@ In order to setup this system, first install TrueNAS on the second server using 
 
 Next, on your primary NAS (the one you are replicating from), create a new local user under `Credentials > Local Users`. This user will be used by the second (backup) NAS to authenticate itself on the primary NAS. Give it whatever username you'd live (such as `truenas-backup-replication`) and check the `Disable Password` box since only SSH keys will be used. Next, give it a home directory (you may need to create a new dataset in your pool for this), give it a shell (such as `bash`), and select the `Allow all sudo commands` box (alternatively, add `/usr/sbin/zfs` to the `Allowed sudo commands` section. Save this user.
 
-With that done, return to the backup NAS and navigate to `Credentials > Backup Credentials`. Click `Add` next to `SSH Connections` and use the `Semi-automatic` setup method. Fill in the rest of the fields, making sure to check the `Enable passwordless sudo for zfs commands` box. Also note that the `Username` is the username of the user that was just created on the primary NAS. The `Admin Username`/`Admin Password` are the username and password of the normal admin user on the primary NAS that you use to login via the web interface (these credentials are needed so that the connection can be setup automatically on both sides). Once you click `Save` you should get a success message and see the connection in the UI. If you get an error message avout "self signed certificates", choose to try again ignoring the error and it should succeed.
+With that done, return to the backup NAS and navigate to `Credentials > Backup Credentials`. Click `Add` next to `SSH Connections` and use the `Semi-automatic` setup method. Fill in the rest of the fields, making sure to check the `Enable passwordless sudo for zfs commands` box. Also note that the `Username` is the username of the user that was just created on the primary NAS. The `Admin Username`/`Admin Password` are the username and password of the normal admin user on the primary NAS that you use to login via the web interface (these credentials are needed so that the connection can be setup automatically on both sides). Once you click `Save` you should get a success message and see the connection in the UI. If you get an error message about "self signed certificates", choose to try again ignoring the error and it should succeed.
 
-With the connection setup, create a dataset(s) in the pool on the backup NAS with the same name as the one(s) you would like to backup from the primary NAS. Now go to `Data Protection` and click `Add` next to `Replication Tasks`. Select `On a Different System` for the `Source Location` and select the SSH connection that was just made. Select `Use Sudo for ZFS Commands` on the dialog box that opens (or check the box in the configuration pane). Select the source and destination datasets, give the task a name, and set any other relevent options (recursive, encryption, etc.) that you would like. Finally, save and run the task.
+With the connection setup, create a dataset(s) in the pool on the backup NAS with the same name as the one(s) you would like to backup from the primary NAS. Now go to `Data Protection` and click `Add` next to `Replication Tasks`. Select `On a Different System` for the `Source Location` and select the SSH connection that was just made. Select `Use Sudo for ZFS Commands` on the dialog box that opens (or check the box in the configuration pane). Select the source and destination datasets, give the task a name, and set any other relevant options (recursive, encryption, etc.) that you would like. Finally, save and run the task.
 
 ## Power On Schedule
+
+I also setup a power on schedule for the backup server so that it can automatically boot up, run automated tasks (backup replication, pool scrubs, S.M.A.R.T. tests, etc.), and then shut down to save power. My configuration involves using `ipmitool` to start the server up since the 10G NIC I'm using doesn't support WoL, but other setups using WoL would work too. In addition, I'm running an LXC container specifically for sending the startup command because the backup server's iDRAC is on the management network so a host there is needed to send the command (or rules to allow the packets to cross the firewall from a different source are needed). If setting up firewall rules or using WoL on the same network segment, the Cron job can be configured on the primary TrueNAS server using the GUI.
+
+In order to set up the Cron job on a separate host using `ipmitool`, first set up a Debian LXC as you normally would on the management interface. Then, install `ipmitool` using the command `apt install ipmitool`.
+
+Next, configure iDRAC for IPMI management. Enable it for the server as a whole under `iDRAC Settings > Network > IPMI Settings` and check the `Enable IPMI Over LAN` box. Set the privilege level limit to `Operator` and leave the encryption key set to the default (a string of 0s). Apply those settings and open the user management page under `iDRAC Settings > User Authentication` and the `Local Users` tab. Click on an unused user ID and select `Configure User` on the following screen. Give it a username and password and then set its `Maximum LAN User Privilege Granted` under `IPMI User Privileges` to `Operator`. You can leave serial over LAN and IPMI Over serial disabled. Set the `iDRAC User Privileges` to `Operator` and allow `Login` and `System Control`. Save the user.
+
+Now, back on the host that will send the power on command, try the following from the command line:
+
+```
+ipmitool -H <iDRAC_IP> -I lanplus -L OPERATOR -U <username> -P <password> sensor list
+```
+
+Where the `<iDRAC_IP>` is replaced by the iDRAC IP address, and the `<username>`/`<password>` are replaced by the username and password you just created in iDRAC for power on. The privilege level (designated by the `-L` flag) can also be changed, if necessary.
+
+If everything works correctly and communication is properly established, this will print a list of sensors. Assuming that works, create a file (`/root/start_backup_server.sh` in my case) with the following contents (with the variables replaced with the same values as above).
 
 ```
 #!/bin/bash
 ipmitool -H <iDRAC_IP> -I lanplus -L OPERATOR -U <username> -P <password> chassis power on
 ```
 
+Make this script executable (`chmod +x /root/start_backup_server.sh`) and test it, if desired, by shutting off the backup server and running the script to see if it boots up.
+
+Once the startup script works correctly, add the following line to the `crontab` file of the server that will send the startup command by running `crontab -e` to edit it.
+
 ```
 30 0 2,9,16,23 * * /root/start_backup_server.sh
 ```
+
+This will run the startup script on the 2nd, 9th, 16th, and 23rd of the month at 12:30am. The schedule can be tweaked as necessary for your use case. Make sure that the other jobs (replication tasks, scrubs, etc.) are scheduled a little after this so that the server has a chance to fully boot before they run.
 
 # Configuration Backup/Restore
 
