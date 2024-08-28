@@ -219,7 +219,7 @@ With the connection setup, create a dataset(s) in the pool on the backup NAS wit
 
 ```
 #!/bin/bash
-ipmitool -H 10.0.99.21 -I lanplus -L OPERATOR -U <username> -P <password> chassis power on
+ipmitool -H <iDRAC_IP> -I lanplus -L OPERATOR -U <username> -P <password> chassis power on
 ```
 
 ```
