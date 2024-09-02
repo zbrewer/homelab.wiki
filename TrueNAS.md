@@ -248,6 +248,21 @@ Once the startup script works correctly, add the following line to the `crontab`
 
 This will run the startup script on the 2nd, 9th, 16th, and 23rd of the month at 12:30am. The schedule can be tweaked as necessary for your use case. Make sure that the other jobs (replication tasks, scrubs, etc.) are scheduled a little after this so that the server has a chance to fully boot before they run.
 
+## Auto Shutdown
+
+In order to make the backup server hands-off and power saving (only turned on to perform backups and system checks), an automated shutdown mechanism is needed to pair with the auto power on schedule, described above. This can be accomplished by using [this script](https://github.com/zbrewer/homelab/blob/main/configs/truenas/auto_shutdown.sh) that I wrote.
+
+My script checks to ensure that there are no active S.M.A.R.T. tests, scrubs, or replication tasks and shuts the system down if that is the case. A couple of notes for using this script:
+
+* The list of drives must be updated to include the drives you want to check for S.M.A.R.T. tests.
+* The script should be placed somewhere on the backup NAS that is persisted across reboots, such as a home directory.
+* The script must be made executable (`chmod +x <path_to_script>`) before it can be used.
+* The script must be run as the root user (or via `sudo`). It can be tested by running with the actual shutdown line commented out.
+
+After saving the script onto the backup server in the appropriate location, making it executable, and testing it - we just need to set it up to automatically run. I have it do this once an hour by creating a Cron job on the `System Settings > Advanced` page and clicking `Add` in the `Cron Jobs` section. Make sure to specify the script location as an absolute path (such as `/home/admin/auto_shutdown.sh`) in the `Command` box and select `root` for the `Run As User`.
+
+You can make the schedule whatever is appropriate for your use-case but, since I have my backup server set to auto boot at 12:30am and the last scheduled task kicks off at 4:30am, I have the script scheduled to run daily between the hours of 5am and midnight. It is important that it doesn't run during the period where tasks are being started as it could catch the server in-between a replication and a scrub, for example, and shut it down before the scrub can start. The crontab schedule for this is `0 05-23,00 * * *`. You could also setup a separate schedule to run the script between the hours of 1am and 4am on all days but those that the scheduled jobs are set to start. This will ensure that the server shuts off within an hour of tasks being finished, regardless of the time. This extra complexity wasn't worth the savings to me but it is an option as well.
+
 # Configuration Backup/Restore
 
 The configuration file can be downloaded for backup by visiting `System Settings > General`, clicking on `Manage Configuration` in the upper right-hand corner, and selecting `Download File`. selecting `Export Password Secret Seed` on the subsequent dialog box will allow the configuration to be used on a new boot device if the current device becomes corrupted. That being said, this configuration now contains secrets and should not be stored publicly.
