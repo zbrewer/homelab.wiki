@@ -80,6 +80,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 
 ### Amateur Radio
 * [Ham Clock](https://github.com/zbrewer/homelab/wiki/Ham-Clock): Browser-based dashboard for ham radio operators.
+* [Wavelog](https://github.com/zbrewer/homelab/wiki/Wavelog): Self-hosted contact logging software with integration support for popular online platforms.
 
 ### Virtual Desktops
 * [Cloud Gaming VM](https://github.com/zbrewer/homelab/wiki/Windows-Gaming-VM): Play games running on a remote VM hosted on Proxmox.
