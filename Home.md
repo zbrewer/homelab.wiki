@@ -77,6 +77,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Speedtest](https://github.com/zbrewer/homelab/wiki/Speedtest): Self-hosted speedtest.
 * [Actual Budget](https://github.com/zbrewer/homelab/wiki/Actual-Budget): Budgeting and financial tool.
 * [Wiki.js](https://github.com/zbrewer/homelab/wiki/Wiki.js): Self-hosted wiki.
+* [Your Spotify](https://github.com/zbrewer/homelab/wiki/Your-Spotify): Spotify listening statistics.
 
 ### Amateur Radio
 * [Ham Clock](https://github.com/zbrewer/homelab/wiki/Ham-Clock): Browser-based dashboard for ham radio operators.
