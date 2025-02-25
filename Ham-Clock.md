@@ -13,3 +13,7 @@ That being said, the second setup page that asks about a `Cluster` deserves a bi
 * `reject/spot 2 call_dxcc 226,197` - Rejects spots for US/Canada stations.
 
 This overall means that I'll see spots for non-US/Canada stations by US/Canada stations. See [this page](https://www.w1nr.net/spiderdocs/filtering_en.html) for more information on DXSpider filtering. I also set the `Scroll direction?` for `Top-Down` on setup page 5 so that the newest spots would be at the top.
+
+Overall, my Ham Clock page looks like the following:
+
+![Ham-clock](https://github.com/user-attachments/assets/2ca7219b-82d5-4dfa-bf2f-724f988a00c8)
