@@ -75,10 +75,14 @@ Login to CWA using the `admin` account and go to the `Setting` page, followed by
 | From Email            | Calibre Web \<username@gmail.com\> |
 | Attachment Size Limit | 25 MB                              |
   
-Replace `<App Password>` with an app password created [here](https://support.google.com/accounts/answer/185833?hl=en) and `username` with the username of the Gmail account. Click the `SAVE AND SEND TEST EMAIL` button and make sure the Admin user recieves a test email (or that the email shows up in the `Sent` mail for the Gmail account used). Note that this will be sent to the user's email address in CWA, so make sure that is set correctly first.
+Replace `<App Password>` with an app password created [here](https://support.google.com/accounts/answer/185833?hl=en) and `username` with the username of the Gmail account. Click the `SAVE AND SEND TEST EMAIL` button and make sure the Admin user receives a test email (or that the email shows up in the `Sent` mail for the Gmail account used). Note that this will be sent to the user's email address in CWA, so make sure that is set correctly first.
 
 Assuming this all worked, look for the "paper plane" symbol on book pages and use that to send the book to your E-Reader(s).
 
 ## Single-Sign-On
 
 SSO is still a work-in-progress in CWA. There is an [open feature request](https://github.com/crocodilestick/Calibre-Web-Automated/issues/90) to add generic OIDC/OAuth2 support, which would allow me to use Authentik. Until that is added, I'm not using SSO for CWA.
+
+# Automated Book Downloader
+
+[Calibre Web Automated Book Downloader](https://github.com/calibrain/calibre-web-automated-book-downloader) is a separate but related project that supports searching for and downloading books from [Anna's Archive](https://annas-archive.org/) and utilizes the ingest directory of CWA to automatically add them. The same [Docker Compose stack](https://github.com/zbrewer/homelab/blob/main/configs/docker/calibre-web/docker-compose.yaml) that is used for CWA can be used to turn up the automated book downloader as well. See the automated downloader Github page for more options and installation instructions.
