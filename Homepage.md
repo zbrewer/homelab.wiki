@@ -5,3 +5,5 @@
 # Configuration
 
 The configuration files are written in YAML and located in the config directory specified in the compose file. My configs are [here](https://github.com/zbrewer/homelab/tree/main/configs/homepage) although it should be noted that the [instructions on the homepage website](https://gethomepage.dev/latest/widgets/) will need to be followed to set some of the widgets back up, primarily by setting up API keys. The `icons` directory may also need to be populated with required icons.
+
+See the [documentation here](https://gethomepage.dev/configs/services/#icons) for built-in icon support.
