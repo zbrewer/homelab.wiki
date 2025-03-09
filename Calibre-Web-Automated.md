@@ -41,7 +41,7 @@ For me, this looks like:
 //10.0.20.10/calibre-ingest /mnt/calibre-ingest cifs credentials=/etc/.truenas_calibre_creds,iocharset=utf8,uid=1000,gid=1000,noperm,nobrl 0 0
 ```
 
-Now run `sudo umount -a` to make sure there are no errors and to mount these shares (you may also have to run `sudo systemctl daemon-reload`). Try to list the files in these directories (`ls /mnt/calibre-library`) to make sure they mounted correctly. You can also use `ls -l` on the parent directory `ls -l /mnt` to make sure the owners/permissions are set correctly. Optionally you can try to create/delete a file in each to make sure the permissions are set up right.
+Make sure that the `cifs-utils` package is installed and run `sudo umount -a` to make sure there are no errors and to mount these shares (you may also have to run `sudo systemctl daemon-reload`). Try to list the files in these directories (`ls /mnt/calibre-library`) to make sure they mounted correctly. You can also use `ls -l` on the parent directory `ls -l /mnt` to make sure the owners/permissions are set correctly. Optionally you can try to create/delete a file in each to make sure the permissions are set up right.
 
 ## Container Setup
 
