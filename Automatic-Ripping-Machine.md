@@ -78,6 +78,8 @@ With that done, you can boot the VM and make sure that the Ubuntu installer come
 
 For the installation itself, the [guide on the ARM wiki](https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/docker) can be followed. This includes information for configuring the ARM itself. The `lsscsi` command is useful for identifying the physical drive(s) attached during this process.
 
+Even though the ARM wiki gives a template for starting ARM using a BASH script, this can be converted to Docker Compose like in the [config I use](https://github.com/zbrewer/homelab/blob/main/configs/docker/arm/docker-compose.yaml).
+
 A Samba share can also be mounted to the Ubuntu OS running Docker/ARM to be used for ripped media. This can be accomplished by creating a new user/password for the Samba share and then adding the following to `/etc/fstab`:
 
 ```
