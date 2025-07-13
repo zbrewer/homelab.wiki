@@ -125,3 +125,17 @@ Now, with those things done, save all configurations and test Guacamole's WoL in
 > On the other hand, using the computer's IP address as done above ensures that the packet is routable since it is a normal UDP packet being sent to a normal IP address (as far as the router is concerned). The only wrinkle is that, since the target computer is off/sleeping, it no longer has an L3 network connection (IP) and therefore its entry in the router's ARP table may expire (this  table tells the router what MAC address is associated with each IP). As a result, the router doesn't know where the computer is (the MAC address for that IP) and therefore where to send the packet. This is solvable by giving the target an IP reservation (so it doesn't change) and then setting a static ARP table entry. This prevents it from expiring so the router can direct the packet instead.
 >
 See [this post](https://networkengineering.stackexchange.com/questions/58997/do-routers-forward-broadcast-traffic) about broadcast traffic for more information and [this Reddit post](https://www.reddit.com/r/selfhosted/comments/tmtz7w/dockerized_apache_gaucamole_and_wakeonlan/) for inspiring the strategy here.
+
+# Database Updates
+
+Occasionally, the [database schema must be updated as part of a Guacamole update](https://guacamole.apache.org/doc/gug/postgresql-auth.html#upgrading-an-existing-guacamole-database). In those cases, a database update script can be found in the release tarball for Guacamole. Download it on the Docker host using wget and then unpack it usinx `tar -xzvf <filename>`. Once that is done, the script can be applied to the database using the following command:
+
+```
+cat ./file.sql | docker exec -i <container-name> psql -U <user> -d <database>
+```
+
+General SQL statements can also be run using this same technique. For example:
+
+```
+echo "SQL STATEMENT" | docker exec -i <container-name> psql -U <user> -d <database>
+```
