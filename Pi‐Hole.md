@@ -65,3 +65,17 @@ Under `Firewall > NAT > Port Forward`, add an entry with the interface set to th
 
 Monitoring PiHole with InfluxDB and Grafana can be accomplished with the [avojak/pihole-influxdb-monitor](https://github.com/avojak/pihole-influxdb-monitor) GitHub project. This is a simple Docker container that reads statistics from PiHole(s) and published them to InfluxDB. It also includes a Grafana Dashboard configuration. Instructions are given in the README of that project but I'm running this as its own Docker Compose stack configured directly in Portainer for simplicity.
 
+# High Availability
+
+It is possible to run 2 instances of PiHole on separate hardware so that DNS queries continue to work when one instance goes offline. This is particularly useful in order to keep the network up when intentionally taking the primary PiHole offline for things like maintenance.
+
+### Setup
+
+First install PiHole on a second host following the instructions above.
+
+After that, we need to ensure that the two configurations stay in sync. This can be done using [nebula sync](https://github.com/lovelaze/nebula-sync), or any similar tool that automatically uses PiHole's built-in teleporter to sync the two (or more) instances. This can run on a Docker host. See [my Docker Compose file here](https://github.com/zbrewer/homelab/blob/main/configs/docker/pihole-sync/docker-compose.yaml).
+
+Two notes with Nebula sync:
+
+1) An app password should  be used rather than the admin password. This can be enabled and set by going to `Settings > Web interface / API` and toggling the `Expert` mode on. Then click `Configure app password` to see and then enable the app password.
+2) `webserver.api.app_sudo` will need to be enabled, at least on the replicas. See [here](https://github.com/lovelaze/nebula-sync?tab=readme-ov-file#app-passwords-and-authentication-errors) for instructions and details.
