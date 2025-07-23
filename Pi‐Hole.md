@@ -79,3 +79,9 @@ Two notes with Nebula sync:
 
 1) An app password should  be used rather than the admin password. This can be enabled and set by going to `Settings > Web interface / API` and toggling the `Expert` mode on. Then click `Configure app password` to see and then enable the app password.
 2) `webserver.api.app_sudo` will need to be enabled, at least on the replicas. See [here](https://github.com/lovelaze/nebula-sync?tab=readme-ov-file#app-passwords-and-authentication-errors) for instructions and details.
+
+Next, install keepalived to handle the failover (`apt install keepalived`). This needs to be installed on both the primary and backup servers. Create a config file at `/etc/keepalived/keepalived.conf` and add the contents from [here](https://github.com/zbrewer/homelab/blob/main/configs/keepalived/pihole.conf). Note that the primary server should have its state set to `MASTER` and the backup should have its state set to `BACKUP`. The master should also have a higher priority. Configure the IP addresses, including the virtual IP address. Finally, set a password for `auth_pass` and make sure it is the same for both the primary and backup.
+
+With the configuration file ready, run `systemctl enable keepalived` to enable the service on both servers. Check the status with `systemctl status keepalived` to make sure it is running. You may also need to verify the config file with `keepalived -t` which should print any errors.
+
+Finally, run a DNS query against the virtual IP to ensure that it is working. For example `nslookup google.com <ip_addr>`. Shut down the master and make sure that still works. Reboot the master and shut down the backup. Make sure the query works. Assuming this all looks good, you can use the virtual IP ad the DNS IP on your network.
