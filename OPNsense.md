@@ -153,3 +153,10 @@ I'm using the [SFTP Backup](https://docs.opnsense.org/manual/sftp-backup.html) p
 2) Set the `-C` flag to user@hostname for OPNsense (such as `-C "root@opnsense"`).
 3) You'll need to create a new user on the TrueNAS system for OPNsense backups. Create a new primary group for this user, set its login shell to `BASH`, give it a home directory, and make sure login works.
 4) You'll also want to create a new dataset on the TrueNAS system. Do this through the UI and place it wherever you'd like. When you're done, you'll need to make sure the OPNsense backup user you created can read/write to this location. The easiest way to do this is to edit the dataset's permissions through the UI and make the newly created group for the OPNsense user the "group" owner for this dataset.
+
+### Git
+
+OPNsense also has a [Git backup plugin](https://docs.opnsense.org/manual/git-backup.html) available. This is particularly nice because you get revision history (although this does mean that the backup itself is not encrypted). Setting this up is very similar to settin up SFTP backups and the documentation walks you through it. That being saidm similarly to before:
+
+1) It doesn't matter which computer you use to generate the keys but use the same user@hostname format described above. Upload the public key to your Git server and the private key to OPNsense.
+2) Configure the plugin on the `System > Configuration > Backups` page.
