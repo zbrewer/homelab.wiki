@@ -140,3 +140,16 @@ The first point worth noting is that the new Wireguard setup will get its own in
 The next point worth noting is that the new Wireguard interface will need its own address space (subnet) that is independent from any that have already been created. The easiest way to do this is to use an entirely new class C block (/24 aka a subnet mask of 255.255.255.0); however, it could also be done by splitting a class C block and using part for the VPN VLAN/other VPN hosts and part for the Wireguard Road Warrior interface. This could be useful if, for example, you'd like to keep the first two octets of your network addresses consistent and use the third octet to indicate that it is a VPN IP. This is just a matter of preference but see the cheat sheet [here](https://dnsmadeeasy.com/support/subnet) for examples of sub-class C blocks.
   
 Finally, the last point worth noting is that [reflection NAT](https://docs.opnsense.org/manual/how-tos/nat_reflection.html) is not a problem with this setup; however, you will need to ensure that the firewall is configured to allow connections to the firewall itself on the Wireguard port internally.
+
+# Backups
+  
+OPNsense supports creating automated remote backups of its config file. This is generally recommended so that you can easily restore a working configuration without manually setting everything up again if the OPNsense host suffers a hardware failure, the configuration becomes broken in a way that is difficult to recover from, etc.
+
+### SFTP
+  
+I'm using the [SFTP Backup](https://docs.opnsense.org/manual/sftp-backup.html) plugin to save backups to my TrueNAS server which are in turn backed up to my backup NAS and to Backblaze. The OPNsense documentation generally describes how to set this up (the config page is found at `System > Configuration > Backups` in the OPNsense UI) but I have a couple of notes/tips:
+
+1) The public/private key pair can be created on any machine, including a third machine (i.e. not the OPNsense host or TrueNAS host) if that makes it easier to transfer the key.
+2) Set the `-C` flag to user@hostname for OPNsense (such as `-C "root@opnsense"`).
+3) You'll need to create a new user on the TrueNAS system for OPNsense backups. Create a new primary group for this user, set its login shell to `BASH`, give it a home directory, and make sure login works.
+4) You'll also want to create a new dataset on the TrueNAS system. Do this through the UI and place it wherever you'd like. When you're done, you'll need to make sure the OPNsense backup user you created can read/write to this location. The easiest way to do this is to edit the dataset's permissions through the UI and make the newly created group for the OPNsense user the "group" owner for this dataset.
