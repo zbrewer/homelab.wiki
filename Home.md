@@ -79,6 +79,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Wiki.js](https://github.com/zbrewer/homelab/wiki/Wiki.js): Self-hosted wiki.
 * [Your Spotify](https://github.com/zbrewer/homelab/wiki/Your-Spotify): Spotify listening statistics.
 * [Calibre Web Automated](https://github.com/zbrewer/homelab/wiki/Calibre-Web-Automated): Web-based e-book library and management platform.
+* [Snapp](https://github.com/zbrewer/homelab/wiki/Snapp): URL shortener.
 
 ### Amateur Radio
 * [Ham Clock](https://github.com/zbrewer/homelab/wiki/Ham-Clock): Browser-based dashboard for ham radio operators.
