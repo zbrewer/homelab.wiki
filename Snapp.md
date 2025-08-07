@@ -19,3 +19,7 @@ In order to set up OpenID Connect (ODIC) SSO with Authentik, first open the Auth
 In addition to specifying the Client ID and Client Secret in the Docker Compose file, you'll also need to configure the ISSUER. This is usually in the form `https://<authentik.url>/application/o/<snapp_slug>/`. Restart the Spapp container and you should see an `Authentik` login option on the login page. Click that and complete signin using Authentik.
 
 Finally, we'll want to disable username/password login and the insecure admin account. First, login as the admin and change the role of one or more of your SSO accounts to "Admin". This can be done by going to the `Users` page, clicking on the user you want to modify, and then clicking on the `Role` button in the upper right-hand corner. With that done, set `DISABLED_EMAIL_AND_PASSWORD: true` in the `environment` section in your Docker Compose and restart the container.
+
+# "Go" Links
+
+"Go" links are a type of short link that canonically let you type something like `go/keyword` in the URL bar and get redirected to a different URL that `keyword` was predefined to point to. This is done using a URL shortener so that `snapp.brew.foo/keyword` redirects to where you want it to go. You then need to set up a short link for Snapp (this could be `go`, `s`, or anything else) using the [instructions on the Caddy page](https://github.com/zbrewer/homelab/wiki/Caddy#short-links). Make sure that the URI is also included in the Caddy redirect (otherwise the `keyword` part will get dropped).
