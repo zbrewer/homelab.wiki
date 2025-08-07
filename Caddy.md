@@ -9,3 +9,46 @@ Changes made to the `Caddyfile` can be applied by running `systemctl reload cadd
 # Update
 
 Run `caddy upgrade` to update.
+
+# Short Links
+
+Short links let you type things like `truenas/` in your browser URL bar in order to bring up your TrueNAS web interface.
+
+Under the hood, this is `http://truenas` and it needs to be able to resolve to a host through DNS. Because it isn't a FQDN (there is no domain part) this can't be done with a simple DNS override. Instead, one of a few different options has to be used. This could be a browser plugin, editing the hosts file of your computer, etc. but I chose to do this by specifying a DNS search suffix. This is a DHCP setting that tells clients on the network to try certain suffixes when making DNS queries if the DNS query could not initially be resolved. In other words, the client will make a DNS query for `truenas`. When that can't be resolved, it will try `truenas.brew.foo`, assuming that `brew.foo` is configured as a search suffix. You can create a DNS A entry for `truenas.brew.foo` so this will now resolve to the IP address it is supposed to.
+
+OPNsense, which is what I use as my primary firewall and router, requires that you specify a domain name that is used for your network. This is then used as the primary DNS search suffix advertised by your DHCP servers (unless you specifically override this). This is what often lets you use `hostname` in the URL bar to reach other local hosts. In my case, this is a different domain than the one I use for my reverse proxy/internal services in order to avoid name collisions. As a result, I need to be able to add to the list of DNS search suffixes advertised to clients. This can be done in your DHCP server by adding your desired domain to the `Domain search list` (or a similarly named setting) in your DHCP config. Make sure that your clients are using DHCP (potentially with a reservation instead of a static IP) and re-connect them to make sure they receive this setting correctly. Once they do (and you have an appropriately configured A record) you can make sure the name is correctly resolved by using `nslookup` from the commandline. You can also use the `chrome://net-internals/#dns` page in Chrome (use that as your URL) to check DNS resolution within the browser.
+
+> Note that some clients (such as Android) do not respect DNS search suffixes so you may need a workaround (like using a VPN) to support short links.
+{.is-warning}
+
+Once the short links are resolving to the correct host, make sure that your firewall is configured to allow **HTTP** (not just HTTPS) traffic to your Caddy instance. This is important because initial requests to Caddy will take the form `http://truenas` and therefore won't ever make it to Caddy if HTTP is not allowed.
+
+At this point, you should be able to use the short link to hit Caddy but Caddy won't know what to do with it since the host is just `truenas` (instead of `truenas.brew.foo`). To address this, a host matcher needs to be added for the host `truenas` that redirects to `truenas.brew.foo`. This matcher should also match on HTTP (rather than trying to auto-redirect to HTTPS, the default Caddy behavior). See [this forum thread](https://caddy.community/t/err-ssl-protocol-error-when-using-search-domain-to-complete-domain-name/10283) for this solution. This looks like:
+
+```
+http://truenas {
+   redir https://truenas.brew.foo
+}
+```
+
+The `{host}` placeholder can also be used in the redirect statement and will be replaced by the hostname that matched. This allows you to handle multiple short links more compactly like in the following snippet:
+
+```
+http://truenas,
+http://guacamole {
+   redir https://{host}.brew.foo
+}
+```
+
+Finally, if you want the path to be maintained, you can use the `{uri}` placeholder making this look like:
+
+```
+http://truenas,
+http://guacamole {
+   redir https://{host}.brew.foo{uri}
+}
+```
+
+This will ensure that things like `truenas/ui/dashboard` will redirect to `http://truenas.brew.foo/ui/dashboard`. This is particularly important when using short links with a URL shortener (a.k.a "go links" so that `go/foo` can redirect to a preconfigured URL).
+
+See [my Caddyfile](https://github.com/zbrewer/homelab/blob/main/configs/caddy/Caddyfile) for an example of how I have this setup.
