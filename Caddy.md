@@ -2,13 +2,29 @@
 
 Follow the [install instructions](https://caddyserver.com/docs/install) on the Caddy website. The static binary method using the [Cloudflare binary](https://caddyserver.com/download?package=github.com%2Fcaddy-dns%2Fcloudflare) will be needed if a DNS ACME challenge with Cloudflare will be needed. The specific [instructions](https://caddyserver.com/docs/running#manual-installation) for manual installation include steps to set up Caddy as a systemd service so it starts at boot.
 
+## Building with Xcaddy
+
+Recently, the download for the static binary with the Cloudflare module hasn't been working. This affects not only fresh installs but also upgrades using the `caddy upgrade` command. Fortunately, the Caddy binary can be easily built using the xcaddy tool instead.
+
+Do this by installing the golang package (`apt install golang` on Debian) and then following the [xcaddy install instructions](https://github.com/caddyserver/xcaddy?tab=readme-ov-file#install) on Github.
+
+Note, however, that if you are using the Cloudsmith repo instructions to install xcaddy you end up creating a `.list` file defining the repository. This is fine on Ubuntu and Debian versions before 13 but Debian 13 and later use the deb822 format (`.sources`) instead. The easiest way to make sure the new sources format is used (if the instructions have not been updated) is to run `apt modernize-sources` after `/etc/apt/sources.list.d/caddy-xcaddy.list` is created. This will create `/etc/apt/sources.list.d/caddy-xcaddy.sources` and move `/etc/apt/sources.list.d/caddy-xcaddy.list` to `/etc/apt/sources.list.d/caddy-xcaddy.list.bak` (which can be deleted). Now you can run `apt update` and `apt install xcaddy` as per the instructions.
+
+Once xcaddy has been installed, create a new directory for building Caddy (such as `caddy-build`) and cd to that directory. Now run the following command to build Caddy with the Cloudflare module:
+
+```
+xcaddy build --with github.com/caddy-dns/cloudflare
+```
+
+The resulting `caddy` binary can be checked with `./caddy version` and `./caddy list-modules` before being copied to `/usr/bin/caddy` (per the normal install instructions).
+
 # Configuration
 
 Changes made to the `Caddyfile` can be applied by running `systemctl reload caddy`. Cloudflare configuration [instructions](https://github.com/caddy-dns/cloudflare) can be found on GitHub and general documentation can be found on the Caddy [website](https://caddyserver.com/). My specific config can be found [here](https://github.com/zbrewer/homelab/blob/main/configs/caddy/Caddyfile) but the API key placeholder must be replaced by a valid Cloudflare API key before use.
 
 # Update
 
-Run `caddy upgrade` to update.
+Run `caddy upgrade` to update. Is building with xcaddy, run `xcaddy build --with github.com/caddy-dns/cloudflare` to build a new version and replace the binary at `/usr/bin/caddy` with the newly built version. Run `systemctl restart caddy` to restart caddy using the new version.
 
 # Short Links
 
