@@ -34,7 +34,9 @@ What happens when power is lost/restored can largely be configured on the `Shutd
 
 # Power Lost/Power Regained Scenarios
 
-It is worth noting that my firewall, primary switch, and secondary switch are all attached to the `master` group and my primary server is on `Group1`. This leaves my primary NAS, backup NAS, secondary server, and some IoT devices on `Group2` (the non-critical group). The NASs and the secondary server are configured to power off after 300s on battery through their NUT configs (actually, the secondary server is configured to shutdown at 80% battery rather than using upssched.conf since it is easier - but close enough) so this ensures that there is ample time for them to shutdown before their outlet groups are turned off (at 600s since power loss). They also don't need a shutdown duration on the outlet groups since the servers should already be off when the outlet group cuts power.
+It is worth noting that my firewall, primary switch, and secondary switch are all attached to the `master` group and my primary server is on `Group1`. This leaves my primary NAS, backup NAS, secondary server, and some IoT devices on `Group2` (the non-critical group). Note that the servers are on different outlet groups so they can be force rebooted/power cycled independently, if necessary.
+
+The NASs and the secondary server are configured to power off after 300s on battery through their NUT configs (actually, the secondary server is configured to shutdown at 80% battery rather than using upssched.conf since it is easier - but close enough) so this ensures that there is ample time for them to shutdown before their outlet groups are turned off (at 600s since power loss). They also don't need a shutdown duration on the outlet groups since the servers should already be off when the outlet group cuts power.
 
 On the other hand, when the UPS hits 60% power, it will trigger the primary server to shutdown and give it 180s to do so (the shutdown duration) before cutting power to `Group1`.
 
