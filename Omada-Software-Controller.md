@@ -1,4 +1,6 @@
-I'm running the [TP Link Omada Software Controller (v5)](https://www.tp-link.com/us/business-networking/omada-sdn-controller/omada-software-controller/) in an LXC in order to administer the Omada devices (wireless APs) on my network.
+> This is informational only as I currently use UniFi APs.
+
+~~I'm running the [TP Link Omada Software Controller (v5)](https://www.tp-link.com/us/business-networking/omada-sdn-controller/omada-software-controller/) in an LXC in order to administer the Omada devices (wireless APs) on my network.~~
 
 # Installation
 
