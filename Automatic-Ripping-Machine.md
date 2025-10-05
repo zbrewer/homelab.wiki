@@ -70,7 +70,7 @@ Finally, with the device prepared, the VM can be set up.
 
 Create a new VM as you normally would but on the `System` page set the `Machine` to `q35` and set the `BIOS` to `OVMF (UEFI)`. Let it add and EFI Disk and specify the location for your `EFI Storage`. The ISO image for Ubuntu Server can also be specified (optionally) as the boot media during the creation process. Make sure the `Start after creation` box is not checked.
 
-After the VM is created, go to the hardware tab and click `Add` > `PCI Device`. Select `Raw Device` on the dialog that opens and check the `All Functions` box. Now click the `Advanced` box and make sure the `ROM-Bar` and `PCI-Express` options are enabled.
+After the VM is created, go to the hardware tab and click `Add` > `PCI Device`. Select `Raw Device` on the dialog that opens and make sure the `All Functions` box is **not** checked. Now click the `Advanced` box and make sure the `ROM-Bar` is also **not** checked. The `PCI-Express` option, on the other hand, may be enabled. Note that, prior to Proxmox 9, these options could all be selected but starting with Proxmox 9 these caused the VM to freeze at startup. This may be fixed in the future.
 
 With that done, you can boot the VM and make sure that the Ubuntu installer comes up and the system doesn't freeze. If it does, complete a normal Ubuntu Server UEFI installation.
 
