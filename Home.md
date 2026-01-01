@@ -72,6 +72,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 
 ### User Apps
 
+* [Code-Server](https://github.com/zbrewer/homelab/wiki/Code-Server): VS Code editor in the browser.
 * [Firefox](https://github.com/zbrewer/homelab/wiki/Firefox): Browser in a browser. Useful when needing to access a site from a different computer, to get around internet browsing restrictions (as long as VPNs aren't blocked), etc.
 * [Homepage](https://github.com/zbrewer/homelab/wiki/Homepage): Convenient landing page providing links to other services running in my homelab.
 * [Vikunja](https://github.com/zbrewer/homelab/wiki/Vikunja): Project management and to-do lists.
