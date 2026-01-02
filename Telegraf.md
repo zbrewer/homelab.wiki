@@ -18,13 +18,13 @@ Running `sensors` should now output sensor readings.
 If installing on a node with a Mellanox NIC that should be monitored, Mellanox Framework Tools should also be installed and configured first. The install and initial configuration instructions can be found [here](https://enterprise-support.nvidia.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux).
 
 > Note that if the Mellanox NIC being used isn't recognized by MFT (when the `mst start` command is run) you may have to use version **4.22.1-406-LTS** of MFT. Click on the `Archive Versions` tab in the MFT download center on Nvidia's website to find this version. See [this Reddit post](https://www.reddit.com/r/homelab/comments/18a0mzk/comment/ky81yf8/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button) for more details.
-<br>
+\   
 Also note that older versions of MFT use an outdated Makefile directive for the kernel modules: `EXTRA_CFLAGS`.
-<br>
+\   
 To fix this, first run the install script as normal. This will fail and the root cause will be `fatal error: nnt_ioctl.h: No such file or directory`.
-<br>
+\   
 Next, go to the DKMS directory, `/var/lib/dkms/kernel-mft-dkms/4.22.1` and delete the `build` directory there. Then, in the `source/mst_backward_compatibility` directory, modify the Makefile in all 3 subdirectories to replace `EXTRA_CFLAGS=` with `ccflags-y :=`.
-<br>
+\   
 Finally, run `dkms autoinstall`, which should now succeed. You can then re-run the mft install script with the `--without-kernel` flag to skip installing the kernal module (since that was just done). You should now be able to run `mft start` and use Mellanox Firmware Tools as normal.
 
 In order to start at boot, copy the [mellanox-tools.service](https://github.com/zbrewer/homelab/blob/main/configs/telegraf/proxmox/mellanox_nic/mellanox-tools.service) file to the `/etc/systemd/system/` directory and run the following commands to load and enable the service at boot:
