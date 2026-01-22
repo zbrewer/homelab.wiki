@@ -84,6 +84,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Snapp](https://github.com/zbrewer/homelab/wiki/Snapp): URL shortener.
 * [Bento PDF](https://github.com/zbrewer/homelab/wiki/Bento-PDF): PDF tools.
 * [Mazanoke](https://github.com/zbrewer/homelab/wiki/Mazanoke): Image resizing tools.
+* [ConvertX](https://github.com/zbrewer/homelab/wiki/ConvertX): File type conversion tools.
 
 ### Amateur Radio
 * [Ham Clock](https://github.com/zbrewer/homelab/wiki/Ham-Clock): Browser-based dashboard for ham radio operators.
