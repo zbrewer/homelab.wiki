@@ -51,9 +51,9 @@ Save the UPS settings and click the `Running` toggle next to `UPS` on the `Servi
 These are all configured under the `Data Protection` tab. In addition to the cloud sync tasks (described above) I have the following set up:
 * Scrub task at 00:00 on Sunday (weekly)
 * Periodic snapshot at 00:00 every day (keep for 2 weeks)
-* S.M.A.R.T. Tests on all disks
-    * Short test at 00:00 on Saturday
-    * Long test at 00:00 on day 1 of the month
+* ~~S.M.A.R.T. Tests on all disks~~ **Edit**: [starting with TrueNAS 25.10](https://www.truenas.com/docs/scale/25.10/gettingstarted/versionnotes/#smart-monitoring-and-disk-management-in-2510-and-beyond) this feature was removed from the UI. See the [Disk Health Monitoring](#disk-health-monitoring) section below.
+    * ~~Short test at 00:00 on Saturday~~
+    * ~~Long test at 00:00 on day 1 of the month~~
 
 ## ARC Size
 
