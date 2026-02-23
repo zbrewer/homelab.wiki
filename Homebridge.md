@@ -1,4 +1,6 @@
-I use [Homebridge](https://github.com/homebridge/homebridge) along with [Homebridge Nest](https://github.com/chrisjshull/homebridge-nest) to bridge my Nest devices to Home Assistant. Namely, this is used to bridge my Nest X Yale lock to Home Assistant.
+~~I use [Homebridge](https://github.com/homebridge/homebridge) along with [Homebridge Nest](https://github.com/chrisjshull/homebridge-nest) to bridge my Nest devices to Home Assistant. Namely, this is used to bridge my Nest X Yale lock to Home Assistant.~~
+
+Edit: I stopped using Homebridge and Homebridge Nest for this purpose since the login cookie didn't last very long and it was unreliable. Instead, I'll eventually investigate a smart lock that integrates better with Home Assistant.
 
 # Installation
 
