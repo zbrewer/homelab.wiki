@@ -96,3 +96,6 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 
 ### Management
 * [Ansible](https://github.com/zbrewer/homelab/wiki/Ansible): Task automation.
+
+# Hardware
+* [Supermicro X10SDV-4C-TLN2F](https://github.com/zbrewer/homelab/wiki/Supermicro-X10SDV%E2%80%904C%E2%80%90TLN2F): Xeon D-1500 series motherboard for primary NAS.
