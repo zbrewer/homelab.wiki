@@ -81,8 +81,4 @@ Assuming this all worked, look for the "paper plane" symbol on book pages and us
 
 ## Single-Sign-On
 
-SSO is still a work-in-progress in CWA. There is an [open feature request](https://github.com/crocodilestick/Calibre-Web-Automated/issues/90) to add generic OIDC/OAuth2 support, which would allow me to use Authentik. Until that is added, I'm not using SSO for CWA.
-
-# Automated Book Downloader
-
-[Calibre Web Automated Book Downloader](https://github.com/calibrain/calibre-web-automated-book-downloader) is a separate but related project that supports searching for and downloading books from [Anna's Archive](https://annas-archive.org/) and utilizes the ingest directory of CWA to automatically add them. The same [Docker Compose stack](https://github.com/zbrewer/homelab/blob/main/configs/docker/calibre-web/docker-compose.yaml) that is used for CWA can be used to turn up the automated book downloader as well. See the automated downloader Github page for more options and installation instructions.
+I use ODIC/OAuth for SSO with Calibre Web Automated. See the [instructions here](https://github.com/crocodilestick/Calibre-Web-Automated/wiki/OAuth-Configuration) for more information.
