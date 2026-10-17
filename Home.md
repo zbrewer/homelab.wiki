@@ -86,6 +86,7 @@ This wiki contains documentation for the setup of my homelab, namely how to inst
 * [Mazanoke](https://github.com/zbrewer/homelab/wiki/Mazanoke): Image resizing tools.
 * [ConvertX](https://github.com/zbrewer/homelab/wiki/ConvertX): File type conversion tools.
 * [IT Tools](https://github.com/zbrewer/homelab/wiki/IT-Tools): Lots of small, useful, utilities.
+* [Redlib](https://github.com/zbrewer/homelab/wiki/Redlib): Alternative frontend for Reddit.
 
 ### Amateur Radio
 * [Ham Clock](https://github.com/zbrewer/homelab/wiki/Ham-Clock): Browser-based dashboard for ham radio operators.
